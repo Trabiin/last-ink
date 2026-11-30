@@ -74,7 +74,7 @@ What the empire spends on once the written story starts to run ahead of it. All 
 | Ranked chapter studies | Insight, some Ink | One 5-rank study at the end of each chapter branch (Abbey, Causeway, Coast, Spire); each rank costs more and takes a day longer. About 2,000 Insight and 165 Ink in all, opening chapter by chapter. | data/research.json `ab_study`, `cw_study`, `co_study`, `sp_study` |
 | Ink at the Forge | Ink | Tier 4, 5 and 6 weapon upgrades take 8, 14 and 22 Ink; tier 5 and 6 armour and trinkets 8 and 14. Every field hero's weapon line, so it grows with the roster. | data/forge.json `ink` |
 | Deep Ink lessons | Ink | Lessons go past colour level 3 once the Coast opens (level 4, Chapter 4) and the Spire (level 5, Chapter 5); a deep lesson costs 3 Ink. Every benched hero, every colour. This is where most spare Ink goes. | `Sinks.LESSON_DEEP`, `LESSON_INK_DEEP` |
-| The Hollowmark Chronicle | Gilt, a little Ink and Insight | Repeatable Command project from the end of Chapter 3 (Command Table 3): one volume at a time, 4 days, +3 Renown and a small lasting boon from one of five books (each book capped). Every volume costs 20% more, and 25% more for each chapter past 3 the map has opened. Spare Gilt hires copyists to bind it a dawn sooner. | data/chronicle.json, Buildings screen |
+| The Hollowmark Chronicle | Gilt, a little Insight | Repeatable Command project from the end of Chapter 3 (Command Table 3): one volume at a time, 4 days, +3 Renown and a small lasting boon from one of five books (each book capped). Every volume costs 20% more Gilt, and the whole volume 25% more for each chapter past 3 the map has opened. No Ink: deep lessons already take every spare drop. Spare Gilt hires copyists to bind it a dawn sooner. | data/chronicle.json, Buildings screen |
 
 ## Findings, 2026-11-30 (issue #258)
 
@@ -92,6 +92,9 @@ spending every other-day mission on surges). With that, Chapter 4 opens on day 4
   The Forge and the Chronicle get their Ink first because lessons only take what is above the floor.
 - **Gilt** stays under 1,500 in every run: builders take it until about day 135 to 145, the Chronicle and its
   copyists after that.
+- **With Chapter 5 merged in** (test-merge with #31): Chapter 5 opens on day 59 to 90 and the sim still shows
+  no flags. Its bigger missions are why the Chronicle charges only Gilt and Insight (an Ink price left volumes
+  waiting on the lessons' floor and let Gilt pile up).
 - **Chapter 4 is short for an engaged player** (4 days steady, 12 casual): by the time the eleventh province
   is held, the Renown gates of every Chapter 4 mission (62 to 74) are already met. Worth a look when Chapter 5's
   gates are set.

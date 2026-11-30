@@ -1,8 +1,8 @@
 {
-	"_comment": "The Hollowmark Chronicle (issue #258, scripts/sinks.gd): the late Command project. Once the story has met 'opens' (Story.meets conditions) and the Command Table is at level 'command_table', the town can commission one volume at a time. A volume costs 'cost' (Gilt, Ink, Insight), times (1 + grow x volumes already bound) x (1 + chapter_grow x every chapter past 3 the map has opened), takes 'days' days and is bound at dawn: +renown Renown, and the boon of the book it belongs to. Volumes go through 'books' in order (volume 1 is the first book, volume 6 the first book again); a book's mods count once per volume of it, up to 'cap' volumes, after which its volumes bring the Renown only. mods use the research names (data/research.json _comment) and are summed with research by Empire.research_mod().",
+	"_comment": "The Hollowmark Chronicle (issue #258, scripts/sinks.gd): the late Command project. Once the story has met 'opens' (Story.meets conditions) and the Command Table is at level 'command_table', the town can commission one volume at a time. A volume costs 'cost' (Gilt and Insight) times (1 + chapter_grow x every chapter past 3 the map has opened), and its Gilt also times (1 + grow x volumes already bound), takes 'days' days and is bound at dawn: +renown Renown, and the boon of the book it belongs to. Volumes go through 'books' in order (volume 1 is the first book, volume 6 the first book again); a book's mods count once per volume of it, up to 'cap' volumes, after which its volumes bring the Renown only. mods use the research names (data/research.json _comment) and are summed with research by Empire.research_mod().",
 	"opens": {"seen": ["ch3_end"]},
 	"command_table": 3,
-	"cost": {"gilt": 200, "ink": 6, "insight": 12},
+	"cost": {"gilt": 200, "insight": 12},
 	"grow": 0.2,
 	"chapter_grow": 0.25,
 	"days": 4,

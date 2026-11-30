@@ -118,7 +118,7 @@ func test_the_chronicle_opens_after_chapter_3() -> void:
 func test_a_volume_costs_takes_days_and_brings_renown_and_a_boon() -> void:
 	_after_chapter3()
 	var cost := Sinks.chronicle_cost()
-	for k in ["gilt", "ink", "insight"]:
+	for k in ["gilt", "insight"]:
 		check(int(cost.get(k, 0)) > 0, "a volume costs %s" % k)
 	var dmg := Empire.research_mod("damage")
 	var hp := Empire.research_mod("hp")

@@ -21,8 +21,8 @@ extends RefCounted
 ##   last levels come from real fights, like the Barracks drill. Lessons only spend Ink above LESSON_FLOOR. A
 ##   switch on the Scriptorium.
 ## - The Hollowmark Chronicle (issue #258): once Chapter 3 is over, the Command Table can commission volume
-##   after volume of the town's own history, written against the Blank. Each volume costs Gilt, Ink and
-##   Insight (more for every volume and for every chapter the map has opened), takes a few days, and when it
+##   after volume of the town's own history, written against the Blank. Each volume costs Gilt and Insight
+##   (more for every chapter the map has opened, and more Gilt for every volume), takes a few days, and when it
 ##   is bound brings Renown and one small lasting boon (data/chronicle.json); each kind of boon stops growing
 ##   after a few volumes, the Renown never does.
 ## - Research (data/research.json): a fourth node per branch, studies with ranks, and chapter branches;
@@ -526,14 +526,16 @@ static func open_chapter() -> int:
 	return top
 
 
-## What the next volume costs: more for every volume bound and every chapter past 3 the map has opened.
+## What the next volume costs: more for every chapter past 3 the map has opened, and more Gilt for every volume bound.
 static func chronicle_cost() -> Dictionary:
 	var d := chronicle_data()
-	var mult := (1.0 + float(d.get("grow", 0.0)) * chronicle_volumes()) * (1.0 + float(d.get("chapter_grow", 0.0)) * maxi(open_chapter() - 3, 0))
+	var chapter := 1.0 + float(d.get("chapter_grow", 0.0)) * maxi(open_chapter() - 3, 0)
+	var volumes := 1.0 + float(d.get("grow", 0.0)) * chronicle_volumes()
 	var out := {}
 	var base: Dictionary = d.get("cost", {})
 	for k in base:
-		out[k] = int(ceil(int(base[k]) * mult))
+		# Only the Gilt grows with every volume: the Scriptorium's Insight stays a small, steady share.
+		out[k] = int(ceil(int(base[k]) * chapter * (volumes if k == "gilt" else 1.0)))
 	return out
 
 
@@ -660,7 +662,7 @@ static func dawn() -> void:
 		Empire.notice.emit(Loc.t("With the Auditor gone, the tavern can host feasts again. Buildings screen%s, Tavern feast.") % Prompts.tag("buildings"), false)
 	if not "chronicle" in told and chronicle_open() and Empire.level_of("command_table") >= int(chronicle_data().get("command_table", 3)):
 		told.append("chronicle")
-		Empire.notice.emit(Loc.t("Hollowmark has a story worth writing down now. Buildings screen%s, Hollowmark Chronicle: volumes cost Gilt, Ink and Insight and bring Renown and lasting boons.") % Prompts.tag("buildings"), false)
+		Empire.notice.emit(Loc.t("Hollowmark has a story worth writing down now. Buildings screen%s, Hollowmark Chronicle: volumes cost Gilt and Insight and bring Renown and lasting boons.") % Prompts.tag("buildings"), false)
 	for lv in [4, 5]:
 		var key := "level_%d" % lv
 		if key in told:
