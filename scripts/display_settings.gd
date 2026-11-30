@@ -2,7 +2,10 @@ class_name DisplaySettings
 extends RefCounted
 ## Window and display options for the desktop builds (issue #145): window mode, window size,
 ## pixel-perfect scaling, vsync, a frame cap, and what happens when the window loses focus.
-## Static like Settings, and saved in the same file (user://settings.cfg, section [display]).
+## Static like Settings, saved in user://display.cfg (section [display]). Its own file because window
+## size, vsync and the frame cap belong to one machine: Steam Cloud syncs settings.cfg (options and
+## key bindings) but not this file (issue #251, docs/SAVES.md). Builds before #251 kept the section
+## in settings.cfg; it is read from there once and moved on the next save.
 ##
 ## Settings.apply_all() calls apply() once from the title screen. apply() also puts a small
 ## watcher node on the root (it outlives scene changes) that handles Alt+Enter / F11 and the
@@ -12,6 +15,7 @@ extends RefCounted
 ## focus behaviour. Window size, vsync and the frame cap are the browser's business there.
 
 const SECTION := "display"
+const PATH := "user://display.cfg"
 
 ## Window modes, in the order the options row cycles them.
 const MODES := ["Windowed", "Borderless", "Fullscreen"]
@@ -84,10 +88,12 @@ static func load_settings() -> void:
 	_loaded = true
 	background = 0 if is_desktop() else 2  # a browser tab already pauses itself when hidden
 	var cfg := ConfigFile.new()
-	var has_file := cfg.load(Settings.PATH) == OK
-	if not (has_file and cfg.has_section(SECTION)):
-		deck_defaults()
+	var has_file := cfg.load(PATH) == OK and cfg.has_section(SECTION)
+	if not has_file:  # older builds: the section lived in settings.cfg
+		cfg = ConfigFile.new()
+		has_file = cfg.load(Settings.PATH) == OK and cfg.has_section(SECTION)
 	if not has_file:
+		deck_defaults()
 		return
 	mode = clampi(int(cfg.get_value(SECTION, "mode", mode)), 0, MODES.size() - 1)
 	size_i = clampi(int(cfg.get_value(SECTION, "size", size_i)), 0, SIZES.size() - 1)
@@ -101,14 +107,17 @@ static func load_settings() -> void:
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
-	cfg.load(Settings.PATH)  # keep the other options
 	cfg.set_value(SECTION, "mode", mode)
 	cfg.set_value(SECTION, "size", size_i)
 	cfg.set_value(SECTION, "scaling", scaling)
 	cfg.set_value(SECTION, "vsync", vsync)
 	cfg.set_value(SECTION, "fps_cap", fps_i)
 	cfg.set_value(SECTION, "background", background)
-	cfg.save(Settings.PATH)
+	cfg.save(PATH)
+	var old := ConfigFile.new()  # moved out of settings.cfg (issue #251)
+	if old.load(Settings.PATH) == OK and old.has_section(SECTION):
+		old.erase_section(SECTION)
+		old.save(Settings.PATH)
 
 
 ## First start on a Steam Deck (no display options saved yet): fill the screen, and cap at 60 fps so the

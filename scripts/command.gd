@@ -359,7 +359,7 @@ func _on_hollowmark_lost() -> void:
 
 func _show_lost() -> void:
 	over_menu.setup(tr("Hollowmark has been erased."), [
-		{"id": "load", "label": tr("Load game"), "enabled": Saves.latest_slot() != ""},
+		{"id": "load", "label": tr("Load game")},  # always open: "Load save from file" is in the list (issue #251)
 		{"id": "title", "label": tr("Quit to title")},
 	], tr("No town, no table, no one left to write you down."))
 	over_menu.visible = true
@@ -403,7 +403,7 @@ func _menu_items(note := "") -> void:
 		{"id": "report", "label": tr("Report a bug"), "detail": tr("or send feedback")},
 	] + Survey.menu_items() + [  # playtest builds only (issue #168)
 		{"id": "save", "label": tr("Save game")},
-		{"id": "load", "label": tr("Load game"), "enabled": Saves.latest_slot() != "", "note": tr("(no saves yet)")},
+		{"id": "load", "label": tr("Load game")},  # always open: "Load save from file" is in the list (issue #251)
 		{"id": "options", "label": tr("Options")},
 		{"id": "title", "label": tr("Quit to title")},
 	], note)
@@ -488,6 +488,8 @@ func _on_menu(id: String) -> void:
 
 
 func _on_slot(id: String) -> void:
+	if SaveTransfer.handle(slot_menu, id):  # copy to / load from a file (issue #251)
+		return
 	if id == "back" or id == "cancel":
 		slot_menu.visible = false
 		(over_menu if Empire.territory().find("hollowmark")["owner"] == "erased" else menu).visible = true

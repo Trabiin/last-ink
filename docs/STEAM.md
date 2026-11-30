@@ -81,8 +81,10 @@ folder is fixed by `application/config/use_custom_user_dir` ("Last Ink"):
 | macOS | `MacAppSupport` | `Last Ink` |
 | Linux / Deck | `LinuxXdgDataHome` | `Last Ink` |
 
-Patterns to sync: `save_*.json` (saves; leave out `*.broken-*` and `*.bak*` copies), `settings.cfg`
-(options and key bindings) and `achievements.cfg`. Leave out `logs/` and the feedback outbox. Byte quota
+Patterns to sync: `save_auto.json`, `save_1.json`, `save_2.json`, `save_3.json` (one row each:
+`save_*.json` would also catch the backup copies), `settings.cfg` (options and key bindings) and
+`achievements.cfg`. Not `display.cfg` (machine-specific window options), `logs/` or the feedback outbox.
+The demo app keeps Auto-Cloud off; see docs/SAVES.md "Moving saves between builds" (#251). Byte quota
 and file count: 50 MB and 100 files is far more than needed. Conflict handling is Steam's (it asks which
 copy to keep); test it on two machines before launch.
 

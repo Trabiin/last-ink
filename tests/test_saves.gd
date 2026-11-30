@@ -332,3 +332,125 @@ func test_chapter2_lands_and_region() -> void:
 	check_eq(Empire.tier_of("erasers"), "hostile", "the Erasers start Hostile")
 	var want := "ch2_bells" if Story.held() >= 6 else ""
 	check_eq(Story.next_beat().get("talk", ""), want, "Chapter 2's first beat waits for six provinces (%d held)" % Story.held())
+
+
+# ------------------------------------------------------------------ moving saves between builds (issue #251)
+
+func test_copy_to_file_and_back_round_trip() -> void:
+	Empire.day = 14
+	Empire.res["gilt"] = 271
+	check(Saves.save("2", {"scene": Saves.HUB_SCENE, "area_name": "Hollowmark", "x": 10.0, "y": 20.0}), "save")
+	var text: String = Saves.export_text("2")
+	check_eq(text, FileAccess.get_file_as_string(Saves.dir.path_join("save_2.json")), "the file is the slot, byte for byte")
+	check_eq(Saves.export_name("2"), "last-ink-save-slot2-day14.json", "file name")
+	check_eq(Saves.export_text("3"), "", "an empty slot has nothing to copy")
+	# The "other computer": a fresh campaign and an empty slot 3.
+	var before: Dictionary = Empire.to_dict()
+	Empire.reset()
+	var r: Dictionary = Saves.import_to("3", text)
+	check(r["ok"], "import: %s" % r["error"])
+	check_eq(r["kept"], "", "nothing to keep in an empty slot")
+	var got: Dictionary = Saves.inspect("3")
+	check_eq(got["status"], Saves.GOOD, "imported slot reads")
+	check_eq(got["migrated"], [], "a current save needs no upgrade")
+	check(Saves.load_and_play("3"), "load the imported save")
+	check_eq(JSON.stringify(Empire.to_dict()), JSON.stringify(JSON.parse_string(JSON.stringify(before))), "campaign survives the trip")
+	check_eq(Saves.current_slot, "3", "playing from the slot it went into")
+
+
+func test_old_saves_load_from_a_file_into_the_latest_build() -> void:
+	# The oldest save ever written (first build) and the newest fixture, as playtesters would bring them.
+	var names := _fixtures()
+	for name in [names[0], names[names.size() - 1]]:
+		runner.clear_scratch()
+		Empire.reset()
+		var text := _fixture_text(name)
+		var c: Dictionary = Saves.check_import(text)
+		if not check(c["ok"], name + " accepted: " + str(c.get("error", ""))):
+			continue
+		check(not (c["migrated"] as Array).is_empty(), name + " needs upgrading")
+		var r: Dictionary = Saves.import_to("1", text)
+		check(r["ok"], name + " imported")
+		check_eq(FileAccess.get_file_as_string(Saves.dir.path_join("save_1.json")), text, name + " stored as written")
+		var d: Dictionary = Saves.read("1")
+		check_eq(d.get("migrations", []), SaveMigrations.ids(), name + " upgraded on load")
+		Empire.from_dict(d.get("empire", {}))
+		_check_campaign(name)
+
+
+func test_files_that_cannot_be_loaded_are_refused_clearly() -> void:
+	var newer := JSON.stringify({"version": Saves.VERSION, "game_version": "9.9.9", "scene": Saves.HUB_SCENE, "empire": {},
+		"migrations": SaveMigrations.ids() + ["29991231_from_the_future"]})
+	var c: Dictionary = Saves.check_import(newer)
+	check(not c["ok"] and c["status"] == Saves.NEWER, "newer build refused")
+	check(str(c["error"]).contains("9.9.9") and str(c["error"]).contains(Saves.game_version()), "says both versions: " + str(c["error"]))
+	check(not Saves.check_import(JSON.stringify({"version": Saves.VERSION + 1, "empire": {}}))["ok"], "newer format refused")
+	for bad in ["", "{\"version\": 2, \"empire\": {", "[1, 2]", "{\"version\": 2}", "{\"version\": 2, \"empire\": {}, \"scene\": \"res://scenes/title.tscn\"}",
+			"{\"version\": 2, \"empire\": [], \"scene\": \"res://scenes/hub.tscn\"}"]:
+		var b: Dictionary = Saves.check_import(bad)
+		check(not b["ok"] and b["status"] == Saves.BROKEN, "refused: " + bad)
+		check(str(b.get("error", "")).contains("Nothing was changed"), "says nothing changed: " + bad)
+	check(not Saves.check_import(" ".repeat(Saves.IMPORT_MAX_BYTES + 1))["ok"], "huge file refused")
+	# A refused file leaves the slot alone and makes no files.
+	Saves.save("1", {"scene": Saves.HUB_SCENE})
+	var was := FileAccess.get_file_as_string(Saves.dir.path_join("save_1.json"))
+	var files := _scratch_files()
+	check(not Saves.import_to("1", newer)["ok"], "import refused")
+	check_eq(FileAccess.get_file_as_string(Saves.dir.path_join("save_1.json")), was, "slot untouched")
+	check_eq(_scratch_files(), files, "no new files")
+
+
+func test_loading_a_file_over_a_slot_keeps_the_old_save() -> void:
+	Empire.day = 3
+	Saves.save("1", {"scene": Saves.HUB_SCENE})
+	var old := FileAccess.get_file_as_string(Saves.dir.path_join("save_1.json"))
+	var r: Dictionary = Saves.import_to("1", _fixture_text("20261120_save_format_v2__hub_day9.json"))
+	check(r["ok"], "import over a used slot")
+	check(str(r["kept"]).get_file().begins_with("save_1.replaced-"), "kept as a replaced copy: " + str(r["kept"]))
+	check_eq(FileAccess.get_file_as_string(r["kept"]), old, "the copy holds the old save")
+	check_eq(Saves.inspect("1")["status"], Saves.GOOD, "new save in the slot")
+
+
+func test_slot_menus_offer_save_files() -> void:
+	var load_ids: Array = Saves.slot_items(false).map(func(it): return it["id"])
+	var save_ids: Array = Saves.slot_items(true).map(func(it): return it["id"])
+	check("xfer:import" in load_ids and "xfer:export" in load_ids, "load list: " + str(load_ids))
+	check("xfer:export" in save_ids and not "xfer:import" in save_ids, "save list: " + str(save_ids))
+	check_eq(load_ids[-1], "back", "Back stays last")
+	var export_item: Dictionary = Saves.slot_items(false).filter(func(it): return it["id"] == "xfer:export")[0]
+	check(not export_item.get("enabled", true), "nothing to copy without saves")
+	check_eq(("xfer:folder" in load_ids), DisplaySettings.is_desktop(), "save folder only on desktop")
+
+
+func test_save_file_menus_walk_through() -> void:
+	var menu := InkMenu.new()
+	tree.root.add_child(menu)
+	Saves.save("2", {"scene": Saves.HUB_SCENE, "area_name": "Hollowmark"})
+	menu.setup("Load which save?", Saves.slot_items(false))
+	# Copy: the slot submenu lists slot 2, and Esc goes back to the slot list.
+	check(SaveTransfer.handle(menu, "xfer:export"), "copy handled")
+	check_eq(menu.items.map(func(it): return it["id"]), ["xfer:export:2", "xfer:back"], "copy lists the saves")
+	check(SaveTransfer.handle(menu, "cancel"), "Esc in the submenu is handled")
+	check_eq(menu.title, "Load which save?", "back at the slot list")
+	check(not SaveTransfer.handle(menu, "cancel"), "Esc in the slot list is the scene's")
+	check(not SaveTransfer.handle(menu, "2"), "slot choices are the scene's")
+	# Desktop copy into a chosen path (what the file dialog hands back).
+	var out: String = Saves.dir.path_join("copied")
+	SaveTransfer.of(menu)._export_chosen(Saves.export_text("2"), true, PackedStringArray([out]))
+	check_eq(FileAccess.get_file_as_string(out + ".json"), Saves.export_text("2"), "copied file holds the save")
+	check(menu.subtitle.contains("Copied to"), "says where: " + menu.subtitle)
+	# Load: a received file asks for a slot, picks the first empty one, and lands there.
+	var t := SaveTransfer.of(menu)
+	t.received(_fixture_text("20261126_chapter3__table_day60_after_ch2.json"))
+	check_eq(menu.title, "Put this save in which slot?", "asks for a slot")
+	check(menu.subtitle.contains("Day 60"), "describes the file: " + menu.subtitle)
+	check_eq(menu.items[menu.selected]["id"], "xfer:into:1", "first empty slot picked")
+	check(SaveTransfer.handle(menu, "xfer:into:1"), "slot chosen")
+	check_eq(Saves.inspect("1")["status"], Saves.GOOD, "save in slot 1")
+	check_eq(menu.title, "Load which save?", "back at the slot list")
+	check_eq(menu.items[menu.selected]["id"], "1", "the new save is selected")
+	check(menu.subtitle.contains("Slot 1"), "says where it went: " + menu.subtitle)
+	# A broken file goes back to the slot list with the reason and changes nothing.
+	t.received("not json")
+	check(menu.subtitle.contains("Nothing was changed"), "broken file explained: " + menu.subtitle)
+	menu.queue_free()

@@ -86,6 +86,10 @@ evasive.
 > **Please don't share screenshots or videos publicly yet.** Things are unfinished and we'd rather
 > people's first look is the real thing. (`<Remove this line for rounds where sharing is OK.>`)
 >
+> **Switching between the browser and the download?** Your save comes with you: Load Game >
+> Copy save to file, then in the other version Load Game > Load save from file. Saves from earlier
+> playtest builds load in this one too.
+>
 > Your answers go to a private place only the developers can read; see the privacy note in the game.
 
 ### Community post (r/playmygame, indie RPG Discords and forums)
@@ -110,7 +114,9 @@ evasive.
 >
 > One thing to know beforehand: `<AI short>` (`<AI link>`)
 >
-> `<itch link>`, password `<password>`. Please don't post screenshots or clips yet. Thank you!
+> `<itch link>`, password `<password>`. Please don't post screenshots or clips yet. If you played an
+> earlier round, your old save still works, and you can carry it between the browser and the download
+> (Load Game > Copy save to file / Load save from file). Thank you!
 
 ### Asking someone to record
 

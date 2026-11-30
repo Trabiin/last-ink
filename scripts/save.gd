@@ -185,6 +185,8 @@ func load_and_play(slot: String) -> bool:
 
 
 ## Menu items for picking a slot. `for_saving` lists manual slots only, all selectable.
+## Both lists end with the save-file options (SaveTransfer); scenes pass every choice to
+## SaveTransfer.handle() first.
 func slot_items(for_saving: bool) -> Array:
 	var out := []
 	for s in SLOTS:
@@ -192,8 +194,87 @@ func slot_items(for_saving: bool) -> Array:
 			continue
 		var has := exists(s)
 		out.append({"id": s, "label": slot_label(s), "detail": describe(s), "enabled": for_saving or has})
+	out.append_array(SaveTransfer.items(for_saving, self))  # issue #251: move saves between web and desktop
 	out.append({"id": "back", "label": tr("Back")})
 	return out
+
+
+# ---------------------------------------------------------------- moving saves (issue #251)
+# A slot copied to a file is the slot's own JSON, byte for byte: the same format on the web, desktop,
+# itch, Steam and the Steam demo. Loading one from a file checks it the same way a slot is checked
+# (format version, migrations, newer builds) before it is put in a slot. See docs/SAVES.md.
+
+## The biggest file "Load save from file" accepts. A long campaign is well under 1 MB.
+const IMPORT_MAX_BYTES := 8 * 1024 * 1024
+## Scenes a save may start; a file naming anything else is refused.
+const SAVE_SCENES := [GAME_SCENE, COMMAND_SCENE, HUB_SCENE]
+
+
+## Slots that hold a save this build can read (for "Copy save to file").
+func good_slots() -> Array:
+	return SLOTS.filter(func(s): return exists(s))
+
+
+## The slot's file exactly as stored, or "" if the slot holds nothing this build can read.
+func export_text(slot: String) -> String:
+	if not exists(slot):
+		return ""
+	return FileAccess.get_file_as_string(_path(slot))
+
+
+## File name for a copied save, e.g. "last-ink-save-slot2-day14.json".
+func export_name(slot: String) -> String:
+	var d := read(slot)
+	var day := int(d.get("empire", {}).get("day", 1))
+	return "last-ink-save-%s-day%d.json" % ["auto" if slot == "auto" else "slot" + slot, day]
+
+
+## Checks text from a file before it goes into a slot. Pure: no files touched.
+## Returns {"ok": true, "data": upgraded save, "migrated": [...]} or {"ok": false, "status": NEWER|BROKEN,
+## "error": a full sentence for the player}.
+func check_import(text: String) -> Dictionary:
+	if text.length() > IMPORT_MAX_BYTES:
+		return {"ok": false, "status": BROKEN, "error": tr("That file is far too big to be a Last Ink save.")}
+	var r := parse(text)
+	if r["status"] == NEWER:
+		var json = JSON.parse_string(text)
+		var theirs := str(json.get("game_version", "?")) if json is Dictionary else "?"
+		return {"ok": false, "status": NEWER, "error": tr("That save was made by a newer version of Last Ink (%s). This copy is %s: update it, then load the file again.") % [theirs, game_version()]}
+	if r["status"] != GOOD:
+		return {"ok": false, "status": BROKEN, "error": tr("That file is not a save Last Ink can read (%s). Nothing was changed.") % r["error"]}
+	# The loader fills in a missing campaign for first-build saves, which had "heroes" and no "empire".
+	# A file from elsewhere must really be a save: a campaign, or a first-build party.
+	var raw: Dictionary = JSON.parse_string(text)
+	var first_build := int(raw.get("version", 0)) == 1 and typeof(raw.get("heroes")) == TYPE_ARRAY and not raw.has("empire")
+	var d: Dictionary = r["data"]
+	if (typeof(raw.get("empire")) != TYPE_DICTIONARY and not first_build) or typeof(d.get("empire")) != TYPE_DICTIONARY \
+			or not str(d.get("scene", "")) in SAVE_SCENES:
+		return {"ok": false, "status": BROKEN, "error": tr("That file is not a save Last Ink can read (%s). Nothing was changed.") % tr("not a save file")}
+	return {"ok": true, "data": d, "migrated": r["migrated"]}
+
+
+## One-line description of a save that is not in a slot yet (same layout as describe()).
+func describe_data(d: Dictionary) -> String:
+	var mins := int(float(d.get("playtime", 0.0)) / 60.0)
+	var day := int(d.get("empire", {}).get("day", 1))
+	return tr("Day %d   %s   %dm played   (%s)") % [day, d.get("area_name", "?"), mins, _ago(int(d.get("saved_at", 0)))]
+
+
+## Puts checked file text into a slot, as it was written (it upgrades on load like any slot).
+## Whatever the slot held before is kept as save_<slot>.replaced-<time>.json, never lost.
+## Returns {"ok": bool, "error": text, "kept": backup path or ""}.
+func import_to(slot: String, text: String) -> Dictionary:
+	var c := check_import(text)
+	if not c["ok"]:
+		return {"ok": false, "error": c["error"], "kept": ""}
+	var kept := ""
+	if FileAccess.file_exists(_path(slot)):
+		kept = _set_aside(slot, FileAccess.get_file_as_string(_path(slot)), "replaced", false)
+		if kept == "":
+			return {"ok": false, "error": tr("Could not keep a copy of what was in that slot, so nothing was changed."), "kept": ""}
+	if not _write(_path(slot), text):
+		return {"ok": false, "error": tr("Saving failed. Your browser may be blocking storage."), "kept": kept}
+	return {"ok": true, "error": "", "kept": kept}
 
 
 ## Before a save replaces a file from an older or newer build, keep the old file: a newer

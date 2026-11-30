@@ -9,10 +9,12 @@ const MAIN := "res://scenes/main.tscn"
 const HUB := "res://scenes/hub.tscn"
 
 var _cfg_backup = null  # the real settings file, put back after each test
+var _display_backup = null  # and the display options' own file (issue #251)
 
 
 func before_each() -> void:
 	_cfg_backup = FileAccess.get_file_as_bytes(Settings.PATH) if FileAccess.file_exists(Settings.PATH) else null
+	_display_backup = FileAccess.get_file_as_bytes(DisplaySettings.PATH) if FileAccess.file_exists(DisplaySettings.PATH) else null
 	DisplaySettings._loaded = false
 	DisplaySettings.mode = 0
 	DisplaySettings.size_i = 0
@@ -29,12 +31,8 @@ func after_each() -> void:
 	tree.paused = false
 	Engine.time_scale = 1.0
 	DisplaySettings.focus_back()
-	if _cfg_backup == null:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
-	else:
-		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)
-		f.store_buffer(_cfg_backup)
-		f.close()
+	_restore(Settings.PATH, _cfg_backup)
+	_restore(DisplaySettings.PATH, _display_backup)
 	DisplaySettings._loaded = false
 	DisplaySettings.load_settings()
 	DisplaySettings.apply_window()
@@ -133,13 +131,34 @@ func test_display_options_step_and_persist() -> void:
 	D.load_settings()
 	check_eq([D.mode, D.size_i, D.scaling, D.vsync, D.fps_i, D.background], want, "options survive a restart")
 	var cfg := ConfigFile.new()
+	check_eq(cfg.load(D.PATH), OK, "display options have their own file (Steam Cloud leaves it out)")
+	check_eq(int(cfg.get_value("display", "mode", -1)), 2, "mode in display.cfg")
+	Settings.save()
+	cfg = ConfigFile.new()
 	cfg.load(Settings.PATH)
-	check(cfg.has_section("options") or true, "settings file still holds the other options")
-	Settings.save()  # the other options' save keeps the display section
-	cfg.load(Settings.PATH)
-	check_eq(int(cfg.get_value("display", "mode", -1)), 2, "Settings.save keeps [display]")
+	check(not cfg.has_section("display"), "settings.cfg (synced by Steam Cloud) holds no display options")
 	D.step("scaling", -1)
 	check_eq(tree.root.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_FRACTIONAL, "smooth scaling applied")
+
+
+func test_display_options_from_older_builds_move_to_their_own_file() -> void:
+	var D := DisplaySettings
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(D.PATH))
+	var cfg := ConfigFile.new()
+	cfg.load(Settings.PATH)
+	cfg.set_value("display", "mode", 1)
+	cfg.set_value("display", "fps_cap", 2)
+	cfg.save(Settings.PATH)
+	D._loaded = false
+	D.load_settings()
+	check_eq([D.mode, D.fps_i], [1, 2], "read from settings.cfg the first time")
+	D.save()
+	var moved := ConfigFile.new()
+	check_eq(moved.load(D.PATH), OK, "written to display.cfg")
+	check_eq(int(moved.get_value("display", "mode", -1)), 1, "mode moved")
+	var left := ConfigFile.new()
+	left.load(Settings.PATH)
+	check(not left.has_section("display"), "and taken out of settings.cfg")
 
 
 func test_alt_enter_and_f11_toggle_fullscreen() -> void:
@@ -248,3 +267,12 @@ func test_title_has_quit_on_desktop() -> void:
 	var ids: Array = t.menu.items.map(func(i): return i["id"]) if "items" in t.menu else []
 	check(ids.has("quit"), "Quit on the title screen (%s)" % str(ids))
 	check(not ids.has("tests") or OS.has_feature("editor"), "no test shortcuts outside the editor")
+
+
+func _restore(path: String, bytes) -> void:
+	if bytes == null:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	else:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_buffer(bytes)
+		f.close()

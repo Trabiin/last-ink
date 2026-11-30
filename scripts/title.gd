@@ -32,7 +32,7 @@ func _ready() -> void:
 	if latest != "":
 		items.append({"id": "continue", "label": tr("Continue"), "detail": Saves.describe(latest)})
 	items.append({"id": "new", "label": tr("New Game")})
-	items.append({"id": "load", "label": tr("Load Game"), "enabled": latest != "", "note": tr("(no saves yet)")})
+	items.append({"id": "load", "label": tr("Load Game")})  # always open: "Load save from file" is in the list (issue #251)
 	items.append({"id": "options", "label": tr("Options"), "detail": tr("speed, difficulty, sound, controls")})
 	items.append({"id": "report", "label": tr("Report a bug"), "detail": tr("or send feedback")})
 	items.append_array(Survey.menu_items())  # playtest builds only (issue #168)
@@ -154,6 +154,8 @@ func _on_offer(id: String, offer: InkMenu, prev: Dictionary) -> void:
 
 
 func _on_slot(id: String) -> void:
+	if SaveTransfer.handle(slots, id):  # copy to / load from a file (issue #251)
+		return
 	if id in ["command", "boss_test", "heroes_test", "map_test", "error_test"]:
 		_on_choice(id)
 	elif id == "back" or id == "cancel":

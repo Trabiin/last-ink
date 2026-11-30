@@ -63,13 +63,15 @@ tools/smoke_build.sh build/linux/LastInk.x86_64 build/smoke/linux.pck
 | macOS | `~/Library/Application Support/Last Ink` |
 | Linux | `~/.local/share/Last Ink` |
 
-Saves (`save_*.json`), options (`settings.cfg`) and Godot's logs (`logs/`) live there. Options >
-Save folder opens it. The web build is unaffected (its saves stay in the browser).
+Saves (`save_*.json`), options (`settings.cfg`), display options (`display.cfg`) and Godot's logs
+(`logs/`) live there. Options > Save folder opens it, and so does "Open save folder" in any save or load
+list. The web build keeps its saves in the browser; Copy save to file / Load save from file move them
+between the two (docs/SAVES.md, #251).
 
 ## Display options
 
-Options > Display (`scripts/display_settings.gd`, rows in `scripts/options_view.gd`), saved in the
-`[display]` section of `settings.cfg`:
+Options > Display (`scripts/display_settings.gd`, rows in `scripts/options_view.gd`), saved in
+`display.cfg` (its own file since #251, so Steam Cloud doesn't carry one machine's window size to another):
 
 - **Window mode:** Windowed, Borderless (borderless fullscreen) or Fullscreen (exclusive).
   **Alt+Enter** or **F11** switch between windowed and the fullscreen kind last used.

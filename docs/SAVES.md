@@ -44,6 +44,79 @@ Nothing is ever deleted:
 - Saving over a **newer** save first copies it to `save_<slot>.newer-<time>.json`.
 - Saving over a save that needed upgrading first copies the original to `save_<slot>.v<old version>-<time>.json`.
 
+## Moving saves between builds (issue #251)
+
+There is one save format for every build: the web build, the itch and GitHub desktop downloads, the
+Steam build and the Steam demo. A slot file from any of them loads in any other build of the same or a
+newer version.
+
+| Build | Where the slot files are |
+|---|---|
+| Web (GitHub Pages) | the browser's IndexedDB for `trabiin.github.io`. Another site (an itch.io web embed, a different browser, a private window) has its own, empty storage. |
+| Windows | `%APPDATA%\Last Ink\` |
+| macOS | `~/Library/Application Support/Last Ink/` |
+| Linux / Steam Deck | `~/.local/share/Last Ink/` (`$XDG_DATA_HOME/Last Ink/`) |
+
+The folder name comes from `application/config/custom_user_dir_name` in `project.godot`. Every desktop
+build (itch, Steam, demo) uses the same one, so they share saves on one computer.
+
+### In the game
+
+Every save and load list (title screen, pause menu, Hollowmark, Command Table) ends with these options,
+from `scripts/save_transfer.gd` (`SaveTransfer`):
+
+- **Copy save to file**: pick a slot. The web build downloads it (`last-ink-save-slot2-day14.json`);
+  desktop opens the system's save dialog in Downloads, or writes straight to Downloads where there is
+  no dialog (some Linux desktops, the Deck in Game Mode). The file is the slot's own JSON, byte for byte.
+- **Load save from file** (load lists): the web build opens the browser's file picker. Desktop lists the
+  save files it finds in Downloads, Documents and on the desktop (names starting `last-ink-save` or
+  `save_`, newest first) plus **Browse...** for the system dialog. The player then picks the slot it
+  goes into; whatever was there is kept as `save_<slot>.replaced-<time>.json`.
+- **Open save folder** (desktop only): for copying slot files by hand.
+
+**Load game** is always open now, even with no saves, so a new install can bring a save in.
+
+### What a file is checked for (`Saves.check_import`)
+
+The same checks as a slot (format version, migration ids, broken JSON; see "How loading works"), plus:
+the file must have a campaign (`empire`), or be a first-build save (format 1 with `heroes`), and name
+one of the three game scenes; at most 8 MB. A refused file changes nothing, and the player is told why:
+
+- *newer build*: "That save was made by a newer version of Last Ink (1.2.0). This copy is 1.0.0:
+  update it, then load the file again."
+- *anything else*: "That file is not a save Last Ink can read (the file is damaged). Nothing was changed."
+
+An accepted file is stored exactly as it came; it upgrades the first time it is loaded, like any slot,
+and keeps its pre-upgrade copy when saved over.
+
+### Steam demo to full game (#147)
+
+- The demo is its own Steam app (its own app id, `demo_app_id` in `data/steam.json`), but the game
+  decides where saves go, not Steam. Keep `custom_user_dir_name` = "Last Ink" in the demo build: the
+  full game then finds the demo's saves in the same folder on first start, with no import step.
+- The demo must use the same migration chain (it is the same code at a tagged version). A full-game
+  save that needs content the demo leaves out is #147's to handle (the demo should refuse it with a
+  clear message, not load it into a cut-down map).
+- **Steam Cloud on the demo: off.** Cloud storage is per app, so turning Auto-Cloud on for both apps
+  would have two cloud copies mirroring one folder, and a stale demo copy could come back over newer
+  full-game saves on a second computer. A demo player on another computer uses Copy / Load save from
+  file. Confirm on the real apps (#151) before Next Fest.
+
+### Steam Cloud (full game, #150)
+
+Auto-Cloud rows, all with root `WinAppDataRoaming` / `MacAppSupport` / `LinuxXdgDataHome` and
+subdirectory `Last Ink` (see docs/STEAM.md for the root names):
+
+| Pattern | Why |
+|---|---|
+| `save_auto.json`, `save_1.json`, `save_2.json`, `save_3.json` | the four slots, named one by one: `save_*.json` would also sync the `.broken-`, `.newer-`, `.v1-` and `.replaced-` backup copies, and Auto-Cloud has no exclude list |
+| `settings.cfg` | options, key bindings, accessibility, assists, language |
+| `achievements.cfg` | unlocks outside Steam's own list |
+
+Not synced: `display.cfg` (window mode and size, scaling, vsync, frame cap: they belong to one machine,
+so they moved out of `settings.cfg` in #251; older builds' `[display]` section is read once and moved),
+`logs/`, `screenshots/`, `reports/`, `playtest.cfg` and the backup copies above.
+
 ## Adding a migration step
 
 1. Before changing the code, make a real save that has the old shape: play to the state that matters
