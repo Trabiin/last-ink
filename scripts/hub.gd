@@ -740,7 +740,7 @@ func open_menu(note := "") -> void:
 		{"id": "report", "label": tr("Report a bug"), "detail": tr("or send feedback")},
 	] + Survey.menu_items() + [  # playtest builds only (issue #168)
 		{"id": "save", "label": tr("Save game")},
-		{"id": "load", "label": tr("Load game"), "enabled": Saves.latest_slot() != "", "note": tr("(no saves yet)")},
+		{"id": "load", "label": tr("Load game")},  # always open: "Load save from file" is in the list (issue #251)
 		{"id": "options", "label": tr("Options")},
 		{"id": "title", "label": tr("Quit to title")},
 	], note)
@@ -818,6 +818,8 @@ func _on_menu(id: String) -> void:
 
 
 func _on_slot(id: String) -> void:
+	if SaveTransfer.handle(slot_menu, id):  # copy to / load from a file (issue #251)
+		return
 	if id == "back" or id == "cancel":
 		slot_menu.visible = false
 		menu.visible = true

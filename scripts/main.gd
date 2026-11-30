@@ -420,7 +420,7 @@ func _show_game_over() -> void:
 	over_menu.setup(tr("The party was erased."), [
 		{"id": "retry", "label": tr("Try again"), "detail": tr("from the last autosave") if has_auto else tr("from the start of the area")},
 		{"id": "retreat", "label": tr("Limp back to Hollowmark"), "detail": tr("end the mission and drop what you found")},
-		{"id": "load", "label": tr("Load game"), "enabled": Saves.latest_slot() != ""},
+		{"id": "load", "label": tr("Load game")},  # always open: "Load save from file" is in the list (issue #251)
 		{"id": "title", "label": tr("Quit to title")},
 	], tr("The Blank does not keep receipts."))
 	over_menu.visible = true
@@ -466,7 +466,7 @@ func _pause_items() -> Array:
 		{"id": "report", "label": tr("Report a bug"), "detail": tr("or send feedback")},
 	] + Survey.menu_items() + [  # playtest builds only (issue #168)
 		{"id": "save", "label": tr("Save game")},
-		{"id": "load", "label": tr("Load game"), "enabled": Saves.latest_slot() != "", "note": tr("(no saves yet)")},
+		{"id": "load", "label": tr("Load game")},  # always open: "Load save from file" is in the list (issue #251)
 		{"id": "retreat", "label": tr("Retreat to Hollowmark"), "detail": tr("end the mission, keep what you found")},
 	] + _skip_items() + [
 		{"id": "restart", "label": tr("Restart mission")},
@@ -581,6 +581,8 @@ func _open_slots(mode: String, from: InkMenu) -> void:
 
 
 func _on_slot_choice(id: String) -> void:
+	if SaveTransfer.handle(slot_menu, id):  # copy to / load from a file (issue #251)
+		return
 	if id == "back" or id == "cancel":
 		slot_menu.visible = false
 		_slot_return.visible = true

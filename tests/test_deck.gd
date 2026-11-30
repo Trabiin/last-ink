@@ -12,10 +12,12 @@ const MAIN := "res://scenes/main.tscn"
 const DECK := Vector2i(1280, 800)
 
 var _cfg_backup = null  # the real settings file, put back after each test
+var _display_backup = null  # and the display options' own file (issue #251)
 
 
 func before_each() -> void:
 	_cfg_backup = FileAccess.get_file_as_bytes(Settings.PATH) if FileAccess.file_exists(Settings.PATH) else null
+	_display_backup = FileAccess.get_file_as_bytes(DisplaySettings.PATH) if FileAccess.file_exists(DisplaySettings.PATH) else null
 	autoload("Saves").pending = {}
 	autoload("Empire").reset()
 	Settings.reset_bindings()
@@ -34,12 +36,8 @@ func after_each() -> void:
 	Settings.rumble_i = 2
 	Rumble.last = {}
 	Prompts.device = Prompts.KEYS
-	if _cfg_backup == null:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
-	else:
-		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)
-		f.store_buffer(_cfg_backup)
-		f.close()
+	_restore(Settings.PATH, _cfg_backup)
+	_restore(DisplaySettings.PATH, _display_backup)
 
 
 # ---------------------------------------------------------------- real gamepad input
@@ -414,3 +412,12 @@ func test_town_with_a_pad() -> void:
 		await _pad(JOY_BUTTON_B)
 	await frames(2)
 	check(not hub.menu.visible and not tree.paused, "back to walking round town")
+
+
+func _restore(path: String, bytes) -> void:
+	if bytes == null:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	else:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_buffer(bytes)
+		f.close()
