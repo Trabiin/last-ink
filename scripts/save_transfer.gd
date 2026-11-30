@@ -18,6 +18,7 @@ const PREFIX := "xfer:"
 ## File names "Load save from file" lists on desktop (browsers add " (1)" to repeats, which still matches).
 const FOUND_PREFIXES := ["last-ink-save", "save_"]
 const FOUND_MAX := 8
+const JSON_FILTER := ["*.json"]  # file dialog filter
 
 var menu: InkMenu
 var for_saving := false
@@ -61,7 +62,7 @@ static func of(m: InkMenu) -> SaveTransfer:
 		if c is SaveTransfer:
 			return c
 	var t := SaveTransfer.new()
-	t.name = "SaveTransfer"
+	t.name = "SaveTransfer"  # no-tr: node name
 	t.menu = m
 	t.process_mode = Node.PROCESS_MODE_ALWAYS  # slot menus are open while the game is paused
 	m.add_child(t)
@@ -107,6 +108,8 @@ func act(what: String) -> void:
 ## Shows the scene's slot list again, with a note under the title. `pick` selects that slot.
 func back_to_slots(note := "", pick := "") -> void:
 	pending_text = ""
+	if base_title == "":
+		base_title = tr("Save to which slot?") if for_saving else tr("Load which save?")
 	menu.setup(base_title, Saves.slot_items(for_saving), note)
 	if pick != "":
 		var i := menu.items.map(func(it): return it.get("id", "")).find(pick)
@@ -144,7 +147,7 @@ func export_slot(slot: String) -> void:
 		return
 	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
 		var err := DisplayServer.file_dialog_show(tr("Copy save to file"), default_folder(), name, false,
-			DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray(["*.json"]),
+			DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray(JSON_FILTER),
 			func(ok: bool, paths: PackedStringArray, _filter: int): _export_chosen(text, ok, paths))
 		if err == OK:
 			return
@@ -212,7 +215,7 @@ static func found_saves() -> Array:
 
 func _browse_for_import() -> void:
 	var err := DisplayServer.file_dialog_show(tr("Load save from file"), default_folder(), "", false,
-		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.json"]),
+		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(JSON_FILTER),
 		func(ok: bool, paths: PackedStringArray, _filter: int):
 			if ok and not paths.is_empty():
 				_read_file(paths[0]))
