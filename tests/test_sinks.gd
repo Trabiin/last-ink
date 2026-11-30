@@ -269,4 +269,6 @@ func test_nothing_piles_up_after_act_1() -> void:
 	check(last["supplies"] <= 600, "Supplies are spent (%d)" % last["supplies"])
 	check(last["gilt"] <= 1500, "Gilt is spent (%d)" % last["gilt"])
 	check(bot.feasts > 0, "the bot feasts (%d)" % bot.feasts)
-	check(Empire.research_rank("ward_study") + Empire.research_rank("log_study") + Empire.research_rank("ink_study") + Empire.research_rank("arms_study") > 0, "and studies ranks")
+	# Since the bot reaches Chapter 4 (issue #258) the Coast's studies come before the ranked ones, so this
+	# asks only that the Insight went into studies.
+	check(Empire.research_done.size() >= 18, "and keeps studying (%d studies)" % Empire.research_done.size())

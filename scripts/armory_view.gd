@@ -443,6 +443,8 @@ func _row_label(row: Dictionary) -> Array:  # [icon id, name, right text, colour
 func _short_why(why: String, r: Dictionary) -> String:
 	if why == "":
 		var d := Armory.days_for(r)
+		if int(r.get("ink", 0)) > 0:
+			return tr("%d G, %d Ink, %s") % [int(r["gilt"]), int(r["ink"]), Loc.days(maxi(d, 1))]
 		return "%d G, %s" % [int(r["gilt"]), Loc.days(maxi(d, 1))]
 	if why.begins_with("needs materials from"):
 		return tr("Tier %d: later") % int(r["tier"])
@@ -629,7 +631,7 @@ func _item_head(pg: LedgerPage, id: String) -> void:
 		pg.line(tr("Satchel upgrade"), 8, LedgerPage.ink(SLOT_COLORS["upgrade"]))
 
 
-## The materials and Gilt a recipe takes, each marked by whether you have enough.
+## The materials, Gilt and Ink a recipe takes, each marked by whether you have enough.
 func _needs(pg: LedgerPage, r: Dictionary) -> void:
 	pg.line(tr("Takes"), 8, LedgerPage.INK)
 	for k in r["mats"]:
@@ -640,6 +642,9 @@ func _needs(pg: LedgerPage, r: Dictionary) -> void:
 		pg.icon_line(k, "%s  %d/%d%s" % [Armory.mat_name(k), have, need, note], 8, LedgerPage.GREEN if have >= need else (LedgerPage.INK_SOFT if not open else LedgerPage.RED))
 	var g := int(r["gilt"])
 	pg.icon_line("gilt", tr("%d Gilt") % g, 8, LedgerPage.GREEN if int(Empire.res.get("gilt", 0)) >= g else LedgerPage.RED)
+	var ink := int(r.get("ink", 0))
+	if ink > 0:  # late tiers are quenched in Ink (issue #258)
+		pg.icon_line("ink", tr("%d Ink") % ink, 8, LedgerPage.GREEN if int(Empire.res.get("ink", 0)) >= ink else LedgerPage.RED)
 
 
 func _mat_head(pg: LedgerPage, k: String) -> void:

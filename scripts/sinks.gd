@@ -16,15 +16,23 @@ extends RefCounted
 ##   healing, a breather for Hollowmark and a fed party.
 ## - Ink lessons at the Scriptorium: once Act 1 is over, with the Scriptorium at level 2 and someone at the
 ##   desks, every benched field hero is taught one of their Ink colours each dawn (LESSON_INK Ink for
-##   LESSON_POINTS colour points), up to colour level LESSON_CAP; the last levels still come from real fights,
-##   like the Barracks drill. Lessons only spend Ink above LESSON_FLOOR. A switch on the Scriptorium.
+##   LESSON_POINTS colour points), up to colour level LESSON_CAP; the Coast (Chapter 4) and the Spire (Chapter 5)
+##   raise that to 4 and 5 (LESSON_DEEP, issue #258), and the deep lessons cost LESSON_INK_DEEP. Until then the
+##   last levels come from real fights, like the Barracks drill. Lessons only spend Ink above LESSON_FLOOR. A
+##   switch on the Scriptorium.
+## - The Hollowmark Chronicle (issue #258): once Chapter 3 is over, the Command Table can commission volume
+##   after volume of the town's own history, written against the Blank. Each volume costs Gilt, Ink and
+##   Insight (more for every volume and for every chapter the map has opened), takes a few days, and when it
+##   is bound brings Renown and one small lasting boon (data/chronicle.json); each kind of boon stops growing
+##   after a few volumes, the Renown never does.
 ## - Research (data/research.json): a fourth node per branch, studies with ranks, and chapter branches;
 ##   the "mods" numbers are summed by Empire.research_mod().
 ##
 ## State lives in Empire.sinks (saved with the empire):
 ##   {"feast_day": day of the last feast (-99 = never), "fed_until": the day the party's full bellies
 ##    wear off, "short": resources the last dawn could not pay upkeep in, "told": one-time notices given,
-##    "lessons": Ink lessons switched on}
+##    "lessons": Ink lessons switched on, "chronicle": {"volumes": volumes bound, "job": {} or the volume
+##    being written {"start", "finish"} in days}}
 
 const FEAST_GAP := 6  # days between feasts
 const FEAST_PER_HEAD := {"supplies": 4, "gilt": 3}
@@ -39,7 +47,9 @@ const LATE_LEVEL := 4  # building levels from here on cost upkeep and open with 
 const UPKEEP_KEYS := ["gilt", "supplies", "ink"]
 const LESSON_INK := 2  # Ink a pupil's lesson costs
 const LESSON_POINTS := 2  # Ink colour points it teaches (spending Ink on an ability teaches 1 a point)
-const LESSON_CAP := 3  # lessons teach a colour up to this level
+const LESSON_CAP := 3  # lessons teach a colour up to this level ...
+const LESSON_DEEP := {"coast": 4, "spire": 5}  # ... and higher once these regions open (issue #258): Chapter 4, then 5
+const LESSON_INK_DEEP := 3  # Ink a lesson costs for a colour already at LESSON_CAP or above
 const LESSON_FLOOR := 30  # lessons leave at least this much Ink in store
 const LESSON_LEVEL := 2  # Scriptorium level that teaches
 
@@ -48,7 +58,7 @@ static var _lesson_cache: Array = []
 
 
 static func fresh() -> Dictionary:
-	return {"feast_day": -99, "fed_until": 0, "short": [], "told": [], "lessons": true}
+	return {"feast_day": -99, "fed_until": 0, "short": [], "told": [], "lessons": true, "chronicle": {"volumes": 0, "job": {}}}
 
 
 static func from_save(d) -> Dictionary:
@@ -63,6 +73,12 @@ static func from_save(d) -> Dictionary:
 	for k in d.get("told", []):
 		out["told"].append(str(k))
 	out["lessons"] = bool(d.get("lessons", true))
+	var ch = d.get("chronicle", {})
+	if typeof(ch) == TYPE_DICTIONARY:
+		out["chronicle"]["volumes"] = maxi(int(ch.get("volumes", 0)), 0)
+		var job = ch.get("job", {})
+		if typeof(job) == TYPE_DICTIONARY and job.has("finish"):
+			out["chronicle"]["job"] = {"start": float(job.get("start", 0.0)), "finish": float(job["finish"])}
 	return out
 
 
@@ -152,7 +168,7 @@ static func ledger_lines() -> Array:
 	_lesson_cache = lesson_pupils(true)
 	if not _lesson_cache.is_empty():
 		lines.append({"label": Loc.n("Ink lessons (%d pupil)", "Ink lessons (%d pupils)", _lesson_cache.size()) % _lesson_cache.size(), "gilt": 0, "supplies": 0,
-			"ink": -LESSON_INK * _lesson_cache.size(), "note": Loc.t("Scriptorium")})
+			"ink": -lessons_ink(_lesson_cache), "note": Loc.t("Scriptorium")})
 	return lines
 
 
@@ -200,7 +216,7 @@ static func settle(was_hungry: bool) -> void:
 	var pupils := _lesson_cache.duplicate()
 	_lesson_cache = []
 	if not pupils.is_empty() and int(Empire.res.get("ink", 0)) < 0:  # the dawn ran dry: no lessons today
-		Empire.res["ink"] = int(Empire.res["ink"]) + mini(-int(Empire.res["ink"]), LESSON_INK * pupils.size())
+		Empire.res["ink"] = int(Empire.res["ink"]) + mini(-int(Empire.res["ink"]), lessons_ink(pupils))
 		pupils = []
 	_teach(pupils)
 	var due := upkeep_total()
@@ -320,24 +336,55 @@ static func lessons_blocker() -> String:
 	return ""
 
 
+## How far lessons teach a colour today: LESSON_CAP, more once the Coast and the Spire are open (issue #258).
+static func lesson_cap() -> int:
+	var cap := LESSON_CAP
+	for rid in LESSON_DEEP:
+		if Empire.region_open(rid):
+			cap = maxi(cap, int(LESSON_DEEP[rid]))
+	return mini(cap, Skills.ink_max())
+
+
+## Ink one lesson costs: deep lessons (a colour already at LESSON_CAP or above) cost more.
+static func lesson_ink(id: String, color: String) -> int:
+	return LESSON_INK_DEEP if Skills.ink_level(id, color) >= LESSON_CAP else LESSON_INK
+
+
+static func lessons_ink(pupils: Array) -> int:
+	var n := 0
+	for p in pupils:
+		n += lesson_ink(p[0], p[1])
+	return n
+
+
 ## Who gets a lesson at the next dawn: [[hero id, colour], ...]. Benched field heroes (not in the party),
-## each in their lowest colour still under LESSON_CAP. afford: only as many as the Ink above the floor pays for.
+## each in their lowest colour still under lesson_cap(). afford: only as many as the Ink above the floor pays for.
 static func lesson_pupils(afford := false) -> Array:
 	var out := []
 	if lessons_blocker() != "":
 		return out
+	var cap := lesson_cap()
 	for id in Progress.field_ids():
 		if not Empire.recruits.has(id) or Empire.role_of(id) == "party":
 			continue
 		var best := ""
 		for c in Skills.colors_of(id):
-			if Skills.ink_level(id, c) < LESSON_CAP and (best == "" or Skills.ink_level(id, c) < Skills.ink_level(id, best)):
+			if Skills.ink_level(id, c) < cap and (best == "" or Skills.ink_level(id, c) < Skills.ink_level(id, best)):
 				best = c
 		if best != "":
 			out.append([id, best])
+	# The cheap lessons first: everyone's weak colours before anyone's deep ones.
+	out.sort_custom(func(a, b): return Skills.ink_level(a[0], a[1]) < Skills.ink_level(b[0], b[1]))
 	if afford:
-		var can := maxi(int(Empire.res.get("ink", 0)) - LESSON_FLOOR, 0) / LESSON_INK
-		out = out.slice(0, mini(out.size(), can))
+		var spare := maxi(int(Empire.res.get("ink", 0)) - LESSON_FLOOR, 0)
+		var paid := []
+		for p in out:
+			var c := lesson_ink(p[0], p[1])
+			if c > spare:
+				break
+			spare -= c
+			paid.append(p)
+		out = paid
 	return out
 
 
@@ -348,8 +395,15 @@ static func _teach(pupils: Array) -> void:
 
 
 static func lessons_text() -> String:
-	return Loc.n("Every dawn each benched field hero gets an Ink lesson: %d Ink for %d point in their weakest colour, up to level %d. Lessons only use Ink above %d.", "Every dawn each benched field hero gets an Ink lesson: %d Ink for %d points in their weakest colour, up to level %d. Lessons only use Ink above %d.", LESSON_POINTS) \
+	var out := Loc.n("Every dawn each benched field hero gets an Ink lesson: %d Ink for %d point in their weakest colour, up to level %d. Lessons only use Ink above %d.", "Every dawn each benched field hero gets an Ink lesson: %d Ink for %d points in their weakest colour, up to level %d. Lessons only use Ink above %d.", LESSON_POINTS) \
 		% [LESSON_INK, LESSON_POINTS, LESSON_CAP, LESSON_FLOOR]
+	var cap := lesson_cap()
+	if cap > LESSON_CAP:
+		out += " " + Loc.t("Deep lessons, past level %d, cost %d Ink and now go up to level %d.") % [LESSON_CAP, LESSON_INK_DEEP, cap]
+	else:
+		var r := Empire.territory().region("coast")
+		out += " " + Loc.t("Deeper lessons open with Chapter %d.") % int(r.get("chapter", 4))
+	return out
 
 
 # ---------------------------------------------------------------- feasts
@@ -410,14 +464,203 @@ static func hold_feast() -> bool:
 	return true
 
 
+# ---------------------------------------------------------------- the Hollowmark Chronicle
+
+const CHRONICLE_PATH := "res://data/chronicle.json"
+static var _chronicle_data: Dictionary = {}
+
+
+static func chronicle_data() -> Dictionary:
+	if _chronicle_data.is_empty():
+		var parsed = Loc.load_json(CHRONICLE_PATH)
+		_chronicle_data = parsed if typeof(parsed) == TYPE_DICTIONARY else {"books": []}
+	return _chronicle_data
+
+
+static func chronicle() -> Dictionary:
+	var st := state()
+	if typeof(st.get("chronicle")) != TYPE_DICTIONARY:
+		st["chronicle"] = {"volumes": 0, "job": {}}
+	return st["chronicle"]
+
+
+static func chronicle_volumes() -> int:
+	return int(chronicle().get("volumes", 0))
+
+
+static func chronicle_job() -> Dictionary:
+	return chronicle().get("job", {})
+
+
+## The story has reached the point where the town starts writing its own history (Chapter 3 over).
+static func chronicle_open() -> bool:
+	return Story.meets(chronicle_data().get("opens", {}))
+
+
+## The book volume n (counted from 0) belongs to.
+static func chronicle_book(n: int) -> Dictionary:
+	var books: Array = chronicle_data().get("books", [])
+	return books[n % books.size()] if not books.is_empty() else {}
+
+
+## Volumes bound of one book.
+static func chronicle_count(book_id: String) -> int:
+	var books: Array = chronicle_data().get("books", [])
+	var n := 0
+	for i in chronicle_volumes():
+		if str(books[i % books.size()].get("id", "")) == book_id:
+			n += 1
+	return n
+
+
+## Whether the next volume of this book still adds to its boon (or brings only Renown).
+static func chronicle_adds(book: Dictionary) -> bool:
+	return chronicle_count(str(book.get("id", ""))) < int(book.get("cap", 0))
+
+
+## The highest chapter the open map has reached (1 = the Marches only).
+static func open_chapter() -> int:
+	var top := 1
+	for rid in Empire.regions_open:
+		top = maxi(top, int(Empire.territory().region(str(rid)).get("chapter", 1)))
+	return top
+
+
+## What the next volume costs: more for every volume bound and every chapter past 3 the map has opened.
+static func chronicle_cost() -> Dictionary:
+	var d := chronicle_data()
+	var mult := (1.0 + float(d.get("grow", 0.0)) * chronicle_volumes()) * (1.0 + float(d.get("chapter_grow", 0.0)) * maxi(open_chapter() - 3, 0))
+	var out := {}
+	var base: Dictionary = d.get("cost", {})
+	for k in base:
+		out[k] = int(ceil(int(base[k]) * mult))
+	return out
+
+
+static func chronicle_days() -> int:
+	return int(chronicle_data().get("days", 4))
+
+
+## Why the next volume can't be started ("" = it can).
+static func chronicle_blocker() -> String:
+	if not chronicle_open():
+		return Loc.t("after Chapter 3")
+	var need := int(chronicle_data().get("command_table", 3))
+	if Empire.level_of("command_table") < need:
+		return Loc.t("needs the Command Table at level %d") % need
+	if not chronicle_job().is_empty():
+		return Loc.t("a volume is being written")
+	if not Empire.can_afford(chronicle_cost()):
+		return Loc.t("not enough %s") % Empire._missing(chronicle_cost())
+	return ""
+
+
+## Commissions the next volume: pays for it now; it is bound at the dawn chronicle_days() from today.
+static func start_volume() -> bool:
+	if chronicle_blocker() != "":
+		return false
+	Empire.spend(chronicle_cost())
+	var now := Empire.day + Empire.day_t
+	chronicle()["job"] = {"start": now, "finish": float(Empire.day + chronicle_days())}
+	return true
+
+
+const CHRONICLE_HURRY := 0.5  # Gilt a day brought forward, as a share of the volume's own Gilt cost
+
+
+## What bringing the volume being written forward a day costs ({} when none is).
+static func chronicle_hurry_cost() -> Dictionary:
+	if chronicle_job().is_empty():
+		return {}
+	var mult := (1.0 + float(chronicle_data().get("grow", 0.0)) * chronicle_volumes()) * (1.0 + float(chronicle_data().get("chapter_grow", 0.0)) * maxi(open_chapter() - 3, 0))
+	return {"gilt": int(ceil(int(chronicle_data().get("cost", {}).get("gilt", 0)) * mult * CHRONICLE_HURRY))}
+
+
+static func chronicle_hurry_blocker() -> String:
+	var job := chronicle_job()
+	if job.is_empty():
+		return Loc.t("no volume is being written")
+	if float(job["finish"]) - (Empire.day + Empire.day_t) <= 1.0:
+		return Loc.t("bound at the next dawn already")
+	if not Empire.can_afford(chronicle_hurry_cost()):
+		return Loc.t("not enough %s") % Empire._missing(chronicle_hurry_cost())
+	return ""
+
+
+## Pays for more copyists: the volume is bound a dawn sooner (never sooner than the next dawn).
+static func chronicle_hurry() -> bool:
+	if chronicle_hurry_blocker() != "":
+		return false
+	Empire.spend(chronicle_hurry_cost())
+	var job := chronicle_job()
+	job["finish"] = maxf(float(job["finish"]) - 1.0, float(Empire.day + 1))
+	job["start"] = minf(float(job["start"]), Empire.day + Empire.day_t - 0.01)
+	return true
+
+
+## Dawn: a volume due today is bound.
+static func chronicle_dawn() -> void:
+	var job := chronicle_job()
+	if job.is_empty() or float(job["finish"]) > Empire.day + 0.001:
+		return
+	var n := chronicle_volumes()
+	var book := chronicle_book(n)
+	var adds := chronicle_adds(book)
+	chronicle()["volumes"] = n + 1
+	chronicle()["job"] = {}
+	var renown := int(chronicle_data().get("renown", 0))
+	Empire.gain("renown", renown)
+	if adds:
+		Empire.notice.emit(Loc.t("Volume %d of the Hollowmark Chronicle is bound, from %s. +%d Renown. Lasting boon: %s.") % [n + 1, str(book.get("name", "")), renown, str(book.get("effect", ""))], false)
+	else:
+		Empire.notice.emit(Loc.t("Volume %d of the Hollowmark Chronicle is bound, from %s. +%d Renown.") % [n + 1, str(book.get("name", "")), renown], false)
+
+
+## [[source name, amount], ...] the bound volumes add to one research "mods" key (Empire.research_mod).
+static func chronicle_mod_sources(key: String) -> Array:
+	var out := []
+	for book in chronicle_data().get("books", []):
+		var mods: Dictionary = book.get("mods", {})
+		if not mods.has(key) or typeof(mods[key]) == TYPE_STRING:
+			continue
+		var n := mini(chronicle_count(str(book.get("id", ""))), int(book.get("cap", 0)))
+		if n > 0:
+			out.append([str(book.get("name", "")), float(mods[key]) * n])
+	return out
+
+
+## The detail page: what the Chronicle has given so far, one line per book.
+static func chronicle_lines() -> Array:
+	var out := []
+	for book in chronicle_data().get("books", []):
+		var n := chronicle_count(str(book.get("id", "")))
+		var cap := int(book.get("cap", 0))
+		out.append(Loc.t("%s, %d of %d volumes (each one: %s)") % [str(book.get("name", "")), mini(n, cap), cap, str(book.get("effect", ""))])
+	return out
+
+
+## What the next volume brings, in one line for the preview.
+static func chronicle_next_text() -> String:
+	var n := chronicle_volumes()
+	var book := chronicle_book(n)
+	var renown := int(chronicle_data().get("renown", 0))
+	if chronicle_adds(book):
+		return Loc.t("Volume %d belongs to %s. Bound %s after you start it: +%d Renown and a lasting boon (%s).") % [n + 1, str(book.get("name", "")), Loc.days(chronicle_days()), renown, str(book.get("effect", ""))]
+	return Loc.t("Volume %d belongs to %s, whose boon is already as big as it gets. Bound %s after you start it: +%d Renown.") % [n + 1, str(book.get("name", "")), Loc.days(chronicle_days()), renown]
+
+
 # ---------------------------------------------------------------- one-time notices
 
 ## Dawn: tell the player once when something new opens up.
 static func dawn() -> void:
+	chronicle_dawn()
 	var told: Array = state()["told"]
 	if not "feast" in told and feast_open():
 		told.append("feast")
 		Empire.notice.emit(Loc.t("With the Auditor gone, the tavern can host feasts again. Buildings screen%s, Tavern feast.") % Prompts.tag("buildings"), false)
+	if not "chronicle" in told and chronicle_open() and Empire.level_of("command_table") >= int(chronicle_data().get("command_table", 3)):
+		told.append("chronicle")
+		Empire.notice.emit(Loc.t("Hollowmark has a story worth writing down now. Buildings screen%s, Hollowmark Chronicle: volumes cost Gilt, Ink and Insight and bring Renown and lasting boons.") % Prompts.tag("buildings"), false)
 	for lv in [4, 5]:
 		var key := "level_%d" % lv
 		if key in told:

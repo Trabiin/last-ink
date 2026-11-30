@@ -42,21 +42,55 @@ func _add(src: String, before: Dictionary) -> void:
 
 
 ## Where the campaign is: act1, ch2, ch3, ... by the chapter openers seen so far ("after" once the
-## last written chapter has ended: everything there is past the content the game has today).
+## last written chapter has ended: everything there is past the content the game has today). Openers
+## and endings are read from data/story.json: the beats whose card starts "Chapter N:" (opener) or
+## "Chapter N complete" (ending), so a new chapter is picked up without touching this file.
 func phase_now() -> String:
+	var marks := _chapter_marks()
 	var out := "act1"
-	for ch in [["ch2", "ch2_bells"], ["ch3", "ch3_invitation"], ["ch4", "ch4_open"], ["ch5", "ch5_open"], ["ch6", "ch6_open"]]:
-		if Dialogue.is_seen("talk:" + ch[1]):
-			out = ch[0]
-	for end in ["ch3_end", "ch4_end", "ch5_end", "ch6_end"]:
-		if Dialogue.is_seen("talk:" + end) and not _later_chapter_open(end):
-			out = "after"
+	for n in marks["open"]:
+		if Dialogue.is_seen("talk:" + str(marks["open"][n])):
+			out = "ch%d" % n
+	var last := int(marks["last"])
+	if last > 0 and Dialogue.is_seen("talk:" + str(marks["end"].get(last, ""))):
+		out = "after"
 	return out
 
 
-func _later_chapter_open(end_talk: String) -> bool:
-	var n := int(end_talk.substr(2, 1))
-	return Dialogue.is_seen("talk:ch%d_open" % (n + 1)) or Dialogue.is_seen("talk:ch%d_invitation" % (n + 1))
+static var _marks := {}
+
+
+## {"open": {n: talk}, "end": {n: talk}, "last": the highest chapter with an ending}
+static func _chapter_marks() -> Dictionary:
+	if not _marks.is_empty():
+		return _marks
+	var opens := {}
+	var ends := {}
+	var re_open := RegEx.create_from_string("^Chapter (\\d+):")
+	var re_end := RegEx.create_from_string("^Chapter (\\d+) complete")
+	for b in Story.data().get("beats", []):
+		var card = b.get("card", [])
+		var talk := str(b.get("talk", ""))
+		if talk == "" or typeof(card) != TYPE_ARRAY or card.is_empty():
+			continue
+		var head := str(card[0])
+		var m := re_end.search(head)
+		if m:
+			ends[int(m.get_string(1))] = talk
+			continue
+		m = re_open.search(head)
+		if m and not opens.has(int(m.get_string(1))):
+			opens[int(m.get_string(1))] = talk
+	var keys := opens.keys()
+	keys.sort()
+	var sorted := {}
+	for k in keys:
+		sorted[k] = opens[k]
+	var last := 0
+	for k in ends:
+		last = maxi(last, int(k))
+	_marks = {"open": sorted, "end": ends, "last": last}
+	return _marks
 
 
 func play_day() -> void:
@@ -180,6 +214,12 @@ func _feast() -> void:
 	var b := _res()
 	super()
 	_end("Feasts", b)
+
+
+func _chronicle() -> void:
+	var b := _res()
+	super()
+	_end("Chronicle", b)
 
 
 func _sell_surplus() -> void:

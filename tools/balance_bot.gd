@@ -22,6 +22,7 @@ var missions_run := 0
 var forge_gilt := 0
 var feasts := 0
 var hurries := 0
+var volumes := 0  # Chronicle volumes started (issue #258)
 const FEAST_SUPPLIES := 120  # a feast only when the larder holds at least this much
 const SELL_ABOVE := 300  # Supplies past this go to the Market
 var missions_by_type := {}
@@ -61,6 +62,7 @@ func play_day() -> void:
 		_research()
 		_forge()
 		_feast()
+		_chronicle()
 		_sell_surplus()
 		if policy in ["steady", "rush"]:
 			_lamps()
@@ -320,6 +322,38 @@ func _wants() -> Dictionary:
 		var st: Dictionary = c.get("standing", {})
 		for fid in st:
 			out["standing"][fid] = st[fid]
+	# Not enough free or erased land left on the open map for the held gate (Chapter 4 wants 11, Chapter 5
+	# 14): a player courts a faction to Allied and asks for its home province, as the claim tooltip says.
+	out["cede"] = []
+	var short := int(out["held"]) - Story.held() - _land_left()
+	if short > 0:
+		for fid in _cede_order():
+			if out["cede"].size() >= short:
+				break
+			out["cede"].append(fid)
+			out["standing"][fid] = "allied"
+	return out
+
+
+## Free or erased provinces on the open map: land that can still be claimed or reclaimed.
+func _land_left() -> int:
+	var n := 0
+	for p in Empire.territory().provinces:
+		if Empire.province_open(p) and str(p["owner"]) in ["free", "erased"]:
+			n += 1
+	return n
+
+
+## Factions that would hand their home province over at Allied, closest to Allied first.
+func _cede_order() -> Array:
+	var out := []
+	for fid in Empire.faction_ids():
+		var fa := Empire.faction(fid)
+		var home := Empire.territory().find(str(fa.get("province", "")))
+		if Empire.deal(fid, "cede").is_empty() or home.is_empty() or home["owner"] != fid or not Empire.province_open(home):
+			continue
+		out.append(fid)
+	out.sort_custom(func(a, b): return int(Empire.standing.get(a, 0)) > int(Empire.standing.get(b, 0)))
 	return out
 
 
@@ -373,6 +407,31 @@ func _feast() -> void:
 		return
 	if _affordable_with_reserve(Sinks.feast_cost()) and Sinks.hold_feast():
 		feasts += 1
+
+
+## Spare Gilt, Ink and Insight go into the Hollowmark Chronicle (issue #258): a volume whenever the
+## purse, the inkwells and the Scriptorium all have more than a player would keep back (the day's study
+## has already been started by then, so the Scriptorium gets the first call on Insight).
+const CHRONICLE_KEEP := {"gilt": 300, "ink": Sinks.LESSON_FLOOR, "insight": 20}
+
+
+const CHRONICLE_HURRY_ABOVE := 700  # Gilt a player keeps before paying the Chronicle's copyists to hurry
+
+
+func _chronicle() -> void:
+	if not Sinks.chronicle_job().is_empty():
+		# A purse that has nothing else to buy pays for candles: one hurry a day.
+		if int(Empire.res["gilt"]) > CHRONICLE_HURRY_ABOVE and Sinks.chronicle_hurry_blocker() == "":
+			Sinks.chronicle_hurry()
+		return
+	if Sinks.chronicle_blocker() != "":
+		return
+	var cost := Sinks.chronicle_cost()
+	for k in cost:
+		if int(Empire.res.get(k, 0)) - int(cost[k]) < int(CHRONICLE_KEEP.get(k, 0)):
+			return
+	if Sinks.start_volume():
+		volumes += 1
 
 
 ## A full granary goes to the Market (issue #189); the Gilt goes on to the builders.
@@ -435,12 +494,38 @@ func _diplomacy(story_only := false) -> void:
 			if Empire.role_of(best) == "staff":
 				Empire.assign(best, "idle")
 			Empire.assign(best, "envoy", fid)
+		if fid in _wants()["cede"] and Empire.deal_blocker(fid, "cede") == "" and _affordable_with_reserve(Empire.deal(fid, "cede").get("cost", {})):
+			var pool := _idle()
+			if pool.is_empty():
+				pool = _staffers()
+			if not pool.is_empty():
+				if Empire.make_deal(fid, "cede") != "":
+					events.append([Empire.day, "ceded " + str(Empire.faction(fid)["province"])])
+					_govern_ceded(str(Empire.faction(fid)["province"]), pool)
 		if story_only:
 			continue
 		for kind in ["trade", "aid"]:
 			var d := Empire.deal(fid, kind)
 			if not d.is_empty() and Empire.deal_blocker(fid, kind) == "" and _affordable_with_reserve(d.get("cost", {})):
 				Empire.make_deal(fid, kind)
+
+
+## A ceded province needs a governor: the best of the pool goes.
+func _govern_ceded(pid: String, pool: Array) -> void:
+	if Empire.governor_of(pid) != "":
+		return
+	var best := ""
+	var score := -999
+	for id in pool:
+		var s := Empire.governor_score(id, pid)
+		if s > score:
+			best = id
+			score = s
+	if best == "":
+		return
+	if Empire.role_of(best) != "idle":
+		Empire.assign(best, "idle")
+	Empire.assign(best, "governor", pid)
 
 
 # ---------------------------------------------------------------- missions on paper
@@ -467,6 +552,14 @@ func pick_mission() -> Dictionary:
 func _priority(m: Dictionary, p: Dictionary) -> float:
 	var kind := str(m.get("type", m.get("objective", {}).get("kind", "")))
 	var mine: bool = p["owner"] == "you"
+	# The story waits for land (a held gate) and erased land next door could be written back: a player
+	# reclaims it before beating off a surge on a calm province (casual players, one mission every other
+	# day, otherwise spend every mission on surges and the story never moves).
+	var land_wait := kind in ["defense", "reclaim"] and int(_wants()["held"]) > Story.held()
+	if land_wait and kind == "reclaim" and Empire.borders_yours(p["id"]):
+		return 95.0
+	if land_wait and kind == "defense" and mine and int(p["fray"]) < 40:
+		return 80.0
 	if kind == "defense":  # a surge gathering against your land first; a standing Defense job can wait for the story
 		if mine and str(Empire.surge.get("id", "")) == str(p["id"]):
 			return 100.0 if Empire.surge_days_left() <= 2 else 85.0  # the story first while the surge is still days off

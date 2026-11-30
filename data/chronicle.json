@@ -1,0 +1,22 @@
+{
+	"_comment": "The Hollowmark Chronicle (issue #258, scripts/sinks.gd): the late Command project. Once the story has met 'opens' (Story.meets conditions) and the Command Table is at level 'command_table', the town can commission one volume at a time. A volume costs 'cost' (Gilt, Ink, Insight), times (1 + grow x volumes already bound) x (1 + chapter_grow x every chapter past 3 the map has opened), takes 'days' days and is bound at dawn: +renown Renown, and the boon of the book it belongs to. Volumes go through 'books' in order (volume 1 is the first book, volume 6 the first book again); a book's mods count once per volume of it, up to 'cap' volumes, after which its volumes bring the Renown only. mods use the research names (data/research.json _comment) and are summed with research by Empire.research_mod().",
+	"opens": {"seen": ["ch3_end"]},
+	"command_table": 3,
+	"cost": {"gilt": 200, "ink": 6, "insight": 12},
+	"grow": 0.2,
+	"chapter_grow": 0.25,
+	"days": 4,
+	"renown": 3,
+	"books": [
+		{"id": "walls", "name": "The Book of Walls", "cap": 2, "mods": {"lamp_fray": 1}, "effect": "Every Wardlamp: Fray -1 more a day",
+			"blurb": "Every wall Hollowmark ever put up, and why, and who leaned on it. Written down, a wall is twice as hard to forget."},
+		{"id": "wounds", "name": "The Book of Wounds", "cap": 4, "mods": {"hp": 4}, "effect": "Missions: the party starts with +4 max HP",
+			"blurb": "Every scar in the roster, with the date and a short account of who was more surprised. The Infirmary reads it aloud on slow nights."},
+		{"id": "roads", "name": "The Book of Roads", "cap": 4, "mods": {"expedition_odds": 3}, "effect": "Every expedition: +3% success chance",
+			"blurb": "Where the roads went, before the Blank, and where they go now. The two lists get shorter, then longer, then argue."},
+		{"id": "quarrels", "name": "The Book of Quarrels", "cap": 4, "mods": {"damage": 1}, "effect": "Missions: the party hits for +1 damage",
+			"blurb": "Every fight the town has had, inside and outside the walls, with the winners underlined. The underlining is disputed."},
+		{"id": "names", "name": "The Book of Names", "cap": 4, "mods": {"guard": 0.02}, "effect": "Missions: the party takes 2% less damage",
+			"blurb": "Everyone who lives in Hollowmark, by name, and their mothers, and their dogs. The Blank has a harder time with something that has been counted twice."}
+	]
+}

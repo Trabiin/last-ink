@@ -6,7 +6,8 @@ extends Control
 ## upgrade, staff slots), then for a staff slot, who to post there. Keyboard, gamepad, mouse and
 ## touch. The clock keeps running underneath (pause it with 1).
 ##
-## After the buildings: the tavern feast (after Act 1) and one Wardlamp row per province you hold. The list
+## After the buildings: the tavern feast (after Act 1), the Hollowmark Chronicle (after Chapter 3, issue #258)
+## and one Wardlamp row per province you hold. The list
 ## scrolls (wheel, drag, or just moving the selection) once it is longer than the screen. Levels 4 and 5 and
 ## level 3 beacons show their daily upkeep and what happens when it goes unpaid (issue #189).
 
@@ -67,21 +68,28 @@ func close() -> void:
 	closed.emit()
 
 
-## The left list: buildings, the tavern feast, then one Wardlamp row per province you hold.
+## The left list: buildings, the tavern feast, the Chronicle once it opens, then one Wardlamp row per province you hold.
 func _rows() -> Array:
 	var out := []
 	for id in Empire.building_ids():
 		out.append({"kind": "building", "id": id})
 	out.append({"kind": "feast", "id": "feast"})
+	if Sinks.chronicle_open():
+		out.append({"kind": "chronicle", "id": "chronicle"})
 	for p in Empire.territory().provinces:
 		if p["owner"] == "you":
 			out.append({"kind": "lamp", "id": p["id"]})
 	return out
 
 
+## Which heading a row sits under in the list: the buildings, the town's other business, the Wardlamps.
+static func _group(kind: String) -> String:
+	return "town" if kind in ["feast", "chronicle"] else kind
+
+
 func _cost_text(cost: Dictionary) -> String:
 	var parts := []
-	for k in ["gilt", "supplies", "ink"]:
+	for k in ["gilt", "supplies", "ink", "insight"]:
 		if int(cost.get(k, 0)) > 0:
 			parts.append("%d %s" % [int(cost[k]), Loc.t(Empire.RES_NAMES[k])])
 	return ", ".join(parts) if not parts.is_empty() else "free"
@@ -99,6 +107,17 @@ func _actions() -> Array:
 		var heads := Empire.recruits.size()
 		out.append({"kind": "feast", "label": tr("Hold a feast  (%s)") % _cost_text(Sinks.feast_cost()), "enabled": why == "", "note": why,
 			"preview": Loc.n("%d person at the table: %d Supplies and %d Gilt a head. The next feast can be %s after this one.", "%d people at the tables: %d Supplies and %d Gilt a head. The next feast can be %s after this one.", heads) % [heads, Sinks.FEAST_PER_HEAD["supplies"], Sinks.FEAST_PER_HEAD["gilt"], Loc.days(Sinks.FEAST_GAP)]})
+		return out
+	if row["kind"] == "chronicle":  # the late Command project (issue #258)
+		var why := Sinks.chronicle_blocker()
+		var job := Sinks.chronicle_job()
+		if job.is_empty():
+			out.append({"kind": "chronicle", "label": Loc.n("Write volume %d  (%s, %d day)", "Write volume %d  (%s, %d days)", Sinks.chronicle_days()) % [Sinks.chronicle_volumes() + 1, _cost_text(Sinks.chronicle_cost()), Sinks.chronicle_days()],
+				"enabled": why == "", "note": why, "preview": Sinks.chronicle_next_text() + " " + tr("Every volume costs more than the last, and more again in each new chapter.")})
+		else:
+			var hb := Sinks.chronicle_hurry_blocker()
+			out.append({"kind": "chronicle_hurry", "label": tr("Hire more copyists: a day sooner  (%s)") % _cost_text(Sinks.chronicle_hurry_cost()), "enabled": hb == "", "note": hb,
+				"preview": tr("More hands at the desks and candles all night. The volume is bound a dawn sooner; you can pay again while more than a day is left.")})
 		return out
 	if row["kind"] == "lamp":
 		var pid: String = row["id"]
@@ -268,6 +287,12 @@ func _do(a: Dictionary) -> void:
 		"feast":
 			if Sinks.hold_feast():
 				_flash(tr("The tavern throws open its doors. Everyone eats."))
+		"chronicle_hurry":
+			if Sinks.chronicle_hurry():
+				_flash(tr("Candles all night at the Command Table. Bound in %s.") % Empire.job_left_text(Sinks.chronicle_job()))
+		"chronicle":
+			if Sinks.start_volume():
+				_flash(tr("The scribes clear a table at the Command Table. Volume %d is bound in %s.") % [Sinks.chronicle_volumes() + 1, Empire.job_left_text(Sinks.chronicle_job())])
 		"slot":
 			picker_slot = int(a["slot"])
 			focus = 2
@@ -378,8 +403,8 @@ func _list_height() -> float:
 	var h := 0.0
 	var last := "building"
 	for row in _rows():
-		if row["kind"] != last:
-			last = row["kind"]
+		if _group(row["kind"]) != last:
+			last = _group(row["kind"])
 			h += 17.0
 		h += ROW_H
 	return h
@@ -395,8 +420,8 @@ func _follow_sel() -> void:
 	var last := "building"
 	var rows := _rows()
 	for i in rows.size():
-		if rows[i]["kind"] != last:
-			last = rows[i]["kind"]
+		if _group(rows[i]["kind"]) != last:
+			last = _group(rows[i]["kind"])
 			y += 17.0
 		if i == sel:
 			var view := _list_bottom() - LIST_TOP
@@ -430,6 +455,14 @@ func _row_status(row: Dictionary) -> Array:
 		if left > 0:
 			return [Loc.n("Next feast in %d day", "Next feast in %d days", left) % left, Color(0.62, 0.6, 0.62)]
 		return [tr("Ready: %s") % _cost_text(Sinks.feast_cost()), GOLD]
+	if row["kind"] == "chronicle":
+		var job := Sinks.chronicle_job()
+		if not job.is_empty():
+			return [tr("Volume %d: %s left") % [Sinks.chronicle_volumes() + 1, Empire.job_left_text(job)], GOLD]
+		var why := Sinks.chronicle_blocker()
+		if why == "":
+			return [tr("Ready: %s") % _cost_text(Sinks.chronicle_cost()), GOLD]
+		return [Loc.n("%d volume bound", "%d volumes bound", Sinks.chronicle_volumes()) % Sinks.chronicle_volumes(), Color(0.62, 0.6, 0.62)]
 	if row["kind"] == "lamp":
 		var pid: String = row["id"]
 		if Empire.lamp_jobs.has(pid):
@@ -476,8 +509,8 @@ func _draw() -> void:
 	var last_kind := "building"
 	for i in rows.size():
 		var row: Dictionary = rows[i]
-		if row["kind"] != last_kind:
-			last_kind = row["kind"]
+		if _group(row["kind"]) != last_kind:
+			last_kind = _group(row["kind"])
 			y += 4
 			if y >= LIST_TOP - 4 and y + 13 <= bottom:
 				_text(Vector2(LIST_X, y + 9), tr("Wardlamps") if row["kind"] == "lamp" else tr("Hollowmark"), 9, Color(0.7, 0.68, 0.7))
@@ -490,9 +523,10 @@ func _draw() -> void:
 		_row_rects.append(r)
 		var on := i == sel
 		UiSkin.row(self, r, on, focus == 0)
-		var name_s: String = Empire.building(row["id"])["name"] if row["kind"] == "building" else (tr("Tavern feast") if row["kind"] == "feast" else Empire.territory().find(row["id"])["name"])
+		var name_s: String = Empire.building(row["id"])["name"] if row["kind"] == "building" else (tr("Tavern feast") if row["kind"] == "feast" else (tr("Hollowmark Chronicle") if row["kind"] == "chronicle" else Empire.territory().find(row["id"])["name"]))
 		var tx := 8.0
-		if row["kind"] in ["building", "feast"] and UiSkin.draw_icon(self, row["id"], Rect2(r.position + Vector2(5, 3), Vector2(18, 18))):
+		var icon: String = "command_table" if row["kind"] == "chronicle" else row["id"]  # the Chronicle is written at the Command Table
+		if row["kind"] in ["building", "feast", "chronicle"] and UiSkin.draw_icon(self, icon, Rect2(r.position + Vector2(5, 3), Vector2(18, 18))):
 			tx = 27.0
 		_text(r.position + Vector2(tx, 10), name_s, 9, GOLD if on else Color("ece6da"))
 		var st := _row_status(row)
@@ -520,6 +554,16 @@ func _draw() -> void:
 		entries.append([tr("Tavern feast"), 13, LedgerPage.INK, false])
 		entries.append([tr("Long tables in the square, a pig on the spit and everyone who works for you at one sitting. It costs a little for every mouth, and the tavern needs a week to recover."), 8, LedgerPage.INK_SOFT, true])
 		entries.append([Sinks.feast_text(), 8, LedgerPage.GREEN, true])
+	elif row["kind"] == "chronicle":
+		icon_id = "command_table"
+		entries.append([tr("Hollowmark Chronicle"), 13, LedgerPage.INK, false])
+		entries.append([tr("The town's own history, volume by volume, written at the Command Table against the day the Blank tries to forget it. Every bound volume adds to Hollowmark's Renown, and each book makes something a little harder to erase."), 8, LedgerPage.INK_SOFT, true])
+		entries.append([Loc.n("%d volume bound so far.", "%d volumes bound so far.", Sinks.chronicle_volumes()) % Sinks.chronicle_volumes(), 8, LedgerPage.INK, false])
+		for line in Sinks.chronicle_lines():
+			entries.append([line, 8, LedgerPage.GREEN, true])
+		if not Sinks.chronicle_job().is_empty():
+			bar_job = Sinks.chronicle_job()
+			bar_label = tr("Writing volume %d") % (Sinks.chronicle_volumes() + 1)
 	elif row["kind"] == "lamp":
 		var p := Empire.territory().find(row["id"])
 		entries.append([tr("Wardlamp: %s") % p["name"], 13, LedgerPage.INK, false])
