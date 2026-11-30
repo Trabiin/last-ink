@@ -1361,6 +1361,7 @@ func research_mod_sources(key: String) -> Array:
 		var r := research_rank(id)
 		if r > 0:
 			out.append([research_node(id)["name"], float(mods[key]) * r])
+	out.append_array(Sinks.chronicle_mod_sources(key))  # the Hollowmark Chronicle's books (issue #258)
 	return out
 
 

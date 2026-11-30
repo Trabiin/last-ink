@@ -88,6 +88,12 @@ instead of 9), and the party still meets him at level 8 to 9, inside the band th
 for. Higher gates were tried (10 and 20 Renown): steady then reaches him around day 20 at level 10,
 too strong for a boss tuned for level 6 to 8. `tests/test_act1_pacing.gd` guards day 10 to 20.
 
+### Chapters 4 to 6, 2026-11-30 (issue #258)
+
+Ranked chapter studies, Ink at the Forge for tiers 4 to 6, deep Ink lessons with the Coast and the Spire,
+and the Hollowmark Chronicle (a repeatable Command project) keep Insight, Ink and Gilt moving past the written
+story. Table, numbers and the 150-day findings: [ECONOMY.md](ECONOMY.md), "Late sinks for Chapters 4 to 6".
+
 ### The late economy, 2026-11-24 (issue #189)
 
 Once Act 1 was over, Insight, Ink, Gilt and Supplies piled up: research ran out around day 25, Ink had almost

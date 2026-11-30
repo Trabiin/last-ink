@@ -59,7 +59,7 @@ func _run() -> void:
 		saves.dir = "user://balance_scratch/"
 	var lines := ["# Economy sim", "", "%d days per run, %d seed(s) per policy. Amounts are per day, averaged over every seed's days in that chapter." % [days, seeds], ""]
 	var flags := []
-	var runs := ["| Policy | Seed | Ch2 day | Ch3 day | Story last moved | Nothing to study from | Builders done from | Unpaid upkeep days (Gilt / Supplies / Ink) | Gilt end (peak) | Supplies end | Ink end | Insight end |",
+	var runs := ["| Policy | Seed | Chapter opened on day (2 / 3 / 4 / 5 / 6) | Story ended | Story last moved | Nothing to study from | Builders done from | Unpaid upkeep days (Gilt / Supplies / Ink) | Gilt end (peak) | Supplies end | Ink end | Insight end |",
 		"|---|---|---|---|---|---|---|---|---|---|---|---|"]
 	var sections := []
 	for pol in policies:
@@ -86,8 +86,11 @@ func _run() -> void:
 						agg[ph][k][src] = int(agg[ph][k].get(src, 0)) + int(bot.flows[ph][k][src])
 			var story_day := _story_last_day(bot)
 			var last: Dictionary = bot.log[-1]
-			runs.append("| %s | %d | %s | %s | %d | %s | %s | %d / %d / %d | %d (%d) | %d | %d | %d |" % [pol, s, _d(bot.phase_first.get("ch2", -1)),
-				_d(bot.phase_first.get("ch3", -1)), story_day, _d(bot.capped.get("insight", -1)), _d(bot.capped.get("gilt", -1)),
+			var opened := []
+			for ch in ["ch2", "ch3", "ch4", "ch5", "ch6"]:
+				opened.append(_d(bot.phase_first.get(ch, -1)))
+			runs.append("| %s | %d | %s | %s | %d | %s | %s | %d / %d / %d | %d (%d) | %d | %d | %d |" % [pol, s, " / ".join(opened),
+				_d(bot.phase_first.get("after", -1)), story_day, _d(bot.capped.get("insight", -1)), _d(bot.capped.get("gilt", -1)),
 				int(bot.short_days.get("gilt", 0)), int(bot.short_days.get("supplies", 0)), int(bot.short_days.get("ink", 0)),
 				last["gilt"], int(peak.get("gilt", 0)), last["supplies"], last["ink"], last["insight"]])
 			flags.append_array(flags_for(pol, s, bot, story_day))

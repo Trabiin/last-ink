@@ -508,7 +508,7 @@ static func upgrade_recipe(from: String) -> Dictionary:
 	if int(spec.get("hero_mat", 0)) > 0 and hm != "":
 		need[hm] = int(need.get(hm, 0)) + int(spec["hero_mat"])
 	return {"result": to, "kind": "weapon", "hero": hero, "from": from, "mats": need, "gilt": int(spec.get("gilt", 0)),
-		"days": int(spec.get("days", 1)), "makes": 1, "tier": tier}
+		"ink": int(spec.get("ink", 0)), "days": int(spec.get("days", 1)), "makes": 1, "tier": tier}
 
 
 static func recipe(result: String) -> Dictionary:
@@ -521,7 +521,7 @@ static func recipe(result: String) -> Dictionary:
 	elif satchel_upgrades().has(result):
 		kind = "upgrade"
 	return {"result": result, "kind": kind, "hero": "", "from": "", "mats": r.get("mats", {}), "gilt": int(r.get("gilt", 0)),
-		"days": int(r.get("days", 1)), "makes": int(r.get("makes", 1)), "tier": tier_of(result)}
+		"ink": int(r.get("ink", 0)), "days": int(r.get("days", 1)), "makes": int(r.get("makes", 1)), "tier": tier_of(result)}
 
 
 ## Every recipe: all weapon upgrades, then the listed ones.
@@ -600,6 +600,8 @@ static func craft_blocker(r: Dictionary) -> String:
 		return Loc.t("needs %s") % ", ".join(short)
 	if int(Empire.res.get("gilt", 0)) < int(r["gilt"]):
 		return Loc.t("not enough Gilt")
+	if int(Empire.res.get("ink", 0)) < int(r.get("ink", 0)):  # late tiers are quenched in Ink (issue #258)
+		return Loc.t("not enough Ink")
 	return ""
 
 
@@ -623,13 +625,14 @@ static func days_for(r: Dictionary) -> int:
 	return job_days(int(r.get("days", 1)), int(forge_effect().get("craft", 0)))
 
 
-## Puts a job on a bench: pays the Gilt and materials, takes a spare source weapon from the bag (a
+## Puts a job on a bench: pays the Gilt, Ink and materials, takes a spare source weapon from the bag (a
 ## weapon the hero carries stays in their hands until the job is done).
 static func start(r: Dictionary) -> bool:
 	if craft_blocker(r) != "":
 		return false
 	take_mats(r["mats"])
 	Empire.res["gilt"] = int(Empire.res["gilt"]) - int(r["gilt"])
+	Empire.res["ink"] = int(Empire.res.get("ink", 0)) - int(r.get("ink", 0))
 	var from := ""
 	if r["kind"] == "weapon":
 		from = r["from"]
