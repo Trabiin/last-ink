@@ -660,6 +660,90 @@
 			"xp": 110,
 			"loot": {},
 			"objective": {"kind": "boss", "boss": "lowwater", "label": "Walk out onto the sea bed"}
+		},
+		{
+			"id": "ch5_tollmarch", "name": "Chapter 5: The Toll Wall", "province": "tollmarch", "story": true,
+			"needs": {"seen": ["ch5_summons"]},
+			"gate": {"renown": 78},
+			"map": "res://maps/ch5_tollmarch.txt",
+			"brief": "The High Scribes have shut the capital. The toll wall at Tollmarch opens only for names in the Ledger, and nine thousand people from the Marches are queued outside it with the white two fields behind them. The wall has never been asked what to do about someone with no name at all. Go and ask it.",
+			"enemies": {"automaton": 2, "sealbearer": 2, "copyclerk": 1},
+			"rewards": {"gilt": 140, "supplies": 30, "renown": 3},
+			"on_success": {"standing": {"chancery": 5, "concord": -8}},
+			"xp": 80,
+			"fray": -6,
+			"loot": {"gilt": [0.4, 1, 3], "supplies": [0.2, 1, 2], "ink": [0.06, 1, 1]},
+			"objective": {"kind": "script", "label": "Up the Tithe Road", "steps": [
+				{"do": "talk", "talk": "ch5_tollmarch_intro"},
+				{"do": "goto", "at": "queue", "label": "Walk up the queue to the toll wall", "banter": [["pegg", "Mind the goats. They've been in the queue longer than anyone, and they've formed views."]]},
+				{"do": "clear", "at": "queue", "label": "Toll-wardens on the steps", "count": 4, "spawn": {"automaton": 2, "sealbearer": 2}, "banter": [["pegg", "When one stops and the key in its back starts turning, that's your moment. Until then it's all brass."]], "done_banter": [["bran", "Right. The gate."]]},
+				{"do": "goto", "at": "gate", "label": "Up to the brass reader on the gate"},
+				{"do": "use", "at": "gate", "seconds": 6.0, "label": "Turn the gate winch", "work_label": "WINCH", "spawn": {"sealbearer": 1}, "every": 5.0, "first": 2.0},
+				{"do": "hold", "at": "gate", "seconds": 35, "label": "Keep the wall's guards off the queue while the Marches walk in", "spawn": {"automaton": 1, "copyclerk": 1, "sealbearer": 1}, "every": 5.0, "first": 1.5, "protect": {"name": "The queue, walking in", "hp": 240}, "say": "Nine thousand people to get through the gate. Keep the Concord off them.", "fail": "The gate came down on the queue. Behind the last cart, the white reached the road."},
+				{"do": "talk", "talk": "ch5_tollmarch_outro"},
+				{"do": "exit", "label": "Walk into the capital behind the last goat"}
+			]}
+		},
+		{
+			"id": "ch5_scribes", "name": "Chapter 5: The Great Sitting", "province": "ledgerside", "story": true,
+			"after": "ch5_tollmarch",
+			"gate": {"owns": ["goldwash"], "renown": 82},
+			"map": "res://maps/ch5_scribes.txt",
+			"brief": "In Ledsham the clerks' quarter is sealed and every window is full of people copying faster than they should. At the end of the Ledgerway the forty High Scribes have sat down at one table to write the Blank out of the Ledger in a single sitting. The Lower Chancery is not staying to see how it turns out. Ride in on the Goldwash grain carts and get them out.",
+			"enemies": {"copyclerk": 3, "automaton": 1, "blackbar": 1},
+			"rewards": {"gilt": 130, "supplies": 25, "ink": 4, "renown": 3},
+			"on_success": {"join": ["ned"], "standing": {"chancery": 6}},
+			"xp": 80,
+			"fray": -7,
+			"loot": {"gilt": [0.4, 1, 3], "supplies": [0.2, 1, 2], "ink": [0.06, 1, 1]},
+			"objective": {"kind": "script", "label": "Into Ledsham", "steps": [
+				{"do": "talk", "talk": "ch5_scribes_intro"},
+				{"do": "goto", "at": "ledgerway", "label": "Down the Ledgerway to the college", "banter": [["pegg", "Copy-clerks in the windows. Some of them were mine last week. Don't break them any more than you have to."]]},
+				{"do": "clear", "at": "ledgerway", "label": "Copy-clerks along the Ledgerway", "count": 4, "spawn": {"copyclerk": 2, "automaton": 1, "sealbearer": 1}, "banter": [["pegg", "When one rules a line across the cobbles, get off the line. Whatever's standing on it gets corrected."]], "done_banter": [["ninefingers", "Pens down, the lot of you. Dismissed."]]},
+				{"do": "goto", "at": "college", "label": "Into the college hall"},
+				{"do": "talk", "talk": "ch5_sitting"},
+				{"do": "clear", "at": "college", "label": "The black bars come off the Sitting's page", "count": 5, "spawn": {"blackbar": 3, "copyclerk": 1}, "elite": {"kind": "copyclerk", "name": "The Forty-First Scribe", "hp": 3.0, "damage": 1.3}, "banter": [["ned", "When the black ones slide you can't touch them! Wait till they stop and a word shows through, then hit the word!"]], "done_banter": [["pegg", "That's all of them. That's all of everybody."]]},
+				{"do": "talk", "talk": "ch5_scribes_outro"},
+				{"do": "exit", "label": "Take Ned and the Chancery out of Ledsham"}
+			]}
+		},
+		{
+			"id": "ch5_ledger", "name": "Chapter 5: The Great Ledger", "province": "spire", "story": true,
+			"after": "ch5_scribes",
+			"gate": {"governs": ["goldwash"], "renown": 86},
+			"map": "res://maps/ch5_ledger.txt",
+			"brief": "Verity Hale walked up the Ledgerway an hour after the Sitting, and nobody stopped her. At the top of the Gilded Spire the Great Ledger lies open, and what is left of the Concord holds the nine hundred steps up to it with everything it owns, most of it gold. Climb the Spire before she reaches the last page.",
+			"enemies": {"automaton": 2, "sealbearer": 2, "copyclerk": 1},
+			"rewards": {"gilt": 150, "supplies": 25, "ink": 6, "renown": 3, "insight": 5},
+			"on_success": {"standing": {"chancery": 4, "concord": -10}},
+			"xp": 85,
+			"fray": -8,
+			"loot": {"gilt": [0.4, 1, 3], "supplies": [0.2, 1, 2], "ink": [0.06, 1, 1]},
+			"objective": {"kind": "script", "label": "Up the Spire", "steps": [
+				{"do": "talk", "talk": "ch5_ledger_intro"},
+				{"do": "goto", "at": "stair", "label": "Up the Spire stair", "banter": [["hortense", "Four hundred and ten. Four hundred and eleven. I am not counting, sweet. My feet are."]]},
+				{"do": "clear", "at": "stair", "label": "The Concord's gold on the landings", "count": 5, "spawn": {"automaton": 3, "sealbearer": 2}, "banter": [["odile", "The Office of Seals. My mother signed their wages. When one heaves the seal up, do not be where it is looking."]], "done_banter": [["bran", "Nine 'undred steps for a book. It'd better be a good book."]]},
+				{"do": "goto", "at": "ledger", "label": "Into the Ledger Room"},
+				{"do": "talk", "talk": "ch5_ledger_door"},
+				{"do": "hold", "at": "ledger", "seconds": 40, "label": "Hold the Ledger Room while the last page turns", "spawn": {"automaton": 1, "sealbearer": 1, "copyclerk": 1}, "every": 5.0, "first": 1.5, "protect": {"name": "The Great Ledger", "hp": 260}, "say": "The Concord's last guards want the book shut. Keep them off it until the last page turns.", "fail": "A seal came down on the Great Ledger and slammed it shut. Nobody ever read the last page."},
+				{"do": "talk", "talk": "ch5_unmade"},
+				{"do": "clear", "at": "ledger", "label": "The black runs off the page", "count": 5, "spawn": {"blackbar": 4, "copyclerk": 1}, "elite": {"kind": "blackbar", "name": "The Last Line", "hp": 3.0, "damage": 1.3}, "banter": [["ilse", "The bars slide like a reflection that has lost its glass. Strike when they stop and show their word."]], "done_banter": [["pegg", "Out. Everybody out. Down the stairs, now."]]},
+				{"do": "talk", "talk": "ch5_ledger_outro"},
+				{"do": "exit", "label": "Get down the Spire before the doors finish closing"}
+			]}
+		},
+		{
+			"id": "ch5_verity", "name": "Boss: Verity, Unmade", "province": "spire", "story": true,
+			"after": "ch5_ledger",
+			"gate": {"standing": {"chancery": "neutral"}, "renown": 90},
+			"map": "res://maps/spire_ledger.txt",
+			"brief": "The Ledger Room at the top of the Spire is shut, and on the other side a pen is writing very fast. The Vacancy has Verity Hale, and she is fighting it from the inside. The Lower Chancery has the spare key. Go up, and when she comes up for air, help her.",
+			"enemies": {"blackbar": 1},
+			"rewards": {"gilt": 280, "supplies": 50, "ink": 12, "renown": 7, "insight": 8},
+			"on_success": {"standing": {"chancery": 20}, "betrayal": "lock"},
+			"xp": 120,
+			"loot": {},
+			"objective": {"kind": "boss", "boss": "verity", "label": "Go up into the Ledger Room"}
 		}
 	]
 }

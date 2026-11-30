@@ -172,6 +172,16 @@
 			{"when": {"missions_min": 4}, "text": "Yann Le Goff sold Halfwave salt in every market in the Inklands and got rich on it. The salt from the year the sea stopped fetches the most. A pinch of it on the tongue, the label promises, brings back the taste of a day you have lost."},
 			{"text": "Yann went back to the pans at Halfwave and sold salt to the Moot at a fair price, which nobody on the coast will believe."}
 		],
+		"ned": [
+			{"when": {"lost": true}, "text": "Ned Tapping never came back from the road. The Chancery kept his stool by the copying desk, and on quiet nights somebody still finds a line of somebody else's handwriting in the margin of a ledger, very neat, and nobody can say whose."},
+			{"when": {"missions_min": 5}, "text": "Ned Tapping copied out the whole of the new capital register in pencil, by hand, over three winters, so that it could be rubbed out. He signed the last page in forty different hands, one for each chair in the college hall."},
+			{"text": "Ned went back to Ledsham and became the first copy-clerk the Chancery ever paid on time. He is written down now. He checks the page every morning to see that he still is."}
+		],
+		"honoria": [
+			{"when": {"lost": true}, "text": "The white took Honoria Fanshawe-Pound on the Tithe Road with everything she remembered. The Chancery tried to write it down from what she had told them, and filled eleven volumes, and knew it was not a tenth of it."},
+			{"when": {"missions_min": 4}, "text": "Remembrancer Fanshawe-Pound sat on every new council in the capital and reminded each of them what the last one had promised. Nobody liked it. It was the most useful thing anybody did for twenty years."},
+			{"text": "Honoria retired to a tall house in Ledsham and wrote her memoirs in nine volumes, all of them about other people. The ninth was never published. Several families have paid to make sure of it."}
+		],
 		"anselme": [
 			{"text": "Anselme Brugière kept the old presses running on the Vauclair Terraces, and the year after the Blank was driven back the wine tasted of grapes again. He named the vintage after Hollowmark. It is terrible. He is very proud of it."}
 		],

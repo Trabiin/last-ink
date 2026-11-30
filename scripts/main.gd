@@ -497,7 +497,7 @@ func skip_fight() -> void:
 	_skip_talks = []
 	var inner = objective.inner
 	if inner != null and inner.has_method("_talk_id"):
-		for part in ["intro", "phase2", "outro"]:
+		for part in ["intro", "phase2", "phase3", "outro"]:
 			var tid: String = inner._talk_id(part)
 			if not Dialogue.is_seen("talk:" + tid):
 				_skip_talks.append(tid)

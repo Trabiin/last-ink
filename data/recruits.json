@@ -475,6 +475,44 @@
 			"welcome": "No salt in the stores? None? How do you keep anything? How do you keep anyone?",
 			"quips": ["Yann sold a toll-keeper a sack of salt that made his soup taste of his mother's. The squad went through the toll for nothing.", "Yann licked a rock on the road, pronounced it 'not bad', and filled two bags."],
 			"lines": ["Old salt, new salt, salt from a sea that stopped. The last kind keeps fish for ever. It also keeps secrets, a little.", "Every family on the coast owes me something and I owe them something back. It's called a coast.", "Pinch of Halfwave salt on a fish and you can taste the day it was caught. Pinch more and you taste the day you were."]
+		},
+		{
+			"id": "ned",
+			"name": "Ned Tapping",
+			"title": "copy-boy",
+			"tier": "recruit",
+			"start": false,
+			"stats": {"might": 3, "craft": 5, "lore": 7, "charm": 5, "grit": 6},
+			"traits": ["bookish"],
+			"blurb": "The Scribes' college copy-boy, fifteen, who was under the table fetching ink when the Great Sitting struck itself out. Nobody writes the copy-boy down, so the Vacancy went straight over him. He can copy any hand in the capital, including the dead ones.",
+			"post": "hall",
+			"look": {"outfit": "soldier", "colors": {"skin": "e8c8a8", "cloth": "4a4a5a", "metal": "8a8a90", "boots": "2a2624"}},
+			"join": {"type": "story", "mission": "ch5_scribes"},
+			"hire": {},
+			"rumour": "Somebody in the Scribes' college was not written down when the Sitting began. The Lower Chancery is looking after him, and nobody will say his name out loud.",
+			"pitch": "I'm Ned. I copy. Give me a page and I'll give you two, and you won't know which one was first.",
+			"welcome": "Nobody's copying anything here. Nobody at all. What do you all do all day?",
+			"quips": ["Ned copied a Concord road pass so well on the way that the toll-keeper apologised for his own.", "Ned wrote the squad's report in four different hands so it would look like more people had been."],
+			"lines": ["Mr Grice had a lovely hand. Big loops. I can still do it. I do it sometimes so there's some of him about.", "Miss Pegg says I'm to be paid now. In money. I've never had money. I keep counting it to see if it's changed.", "Copying's easy. You stop being you for a bit and be the page. It's coming back that's hard."]
+		},
+		{
+			"id": "honoria",
+			"name": "Honoria Fanshawe-Pound",
+			"title": "remembrancer",
+			"tier": "recruit",
+			"start": false,
+			"stats": {"might": 2, "craft": 4, "lore": 8, "charm": 7, "grit": 3},
+			"traits": ["ex_concord"],
+			"blurb": "The Concord's Remembrancer: the officer who remembered, on the Concord's behalf, everything it had decided not to write down. With the Ledger gone black she is the capital's only record, and she knows it, and she charges accordingly.",
+			"post": "table_side",
+			"look": {"outfit": "soldier", "colors": {"skin": "f0d8c0", "cloth": "6a1a2a", "metal": "c9a54a", "boots": "2a1a1a"}},
+			"join": {"type": "standing", "faction": "chancery", "tier": "friendly"},
+			"hire": {"gilt": 40},
+			"rumour": "The Concord's Remembrancer survived the Spire. She will only work for someone the Lower Chancery vouches for, and she will remember if you keep her waiting.",
+			"pitch": "Remembrancer Fanshawe-Pound. Hyphenated, both halves. The Chancery says you pay your debts, which I already knew, because I remember every debt in the capital. Forty Gilt.",
+			"welcome": "Hollowmark. Founded on a tithe dispute, renamed twice, owes the Concord eleven years of wheat. Oh, I remember everything, dear. Somebody has to.",
+			"quips": ["Honoria reminded a toll-keeper on the way that his grandfather had been fined for sheep-stealing. The squad crossed free.", "Honoria recited the full debts of every village the squad passed through. Nobody asked. It took most of the day."],
+			"lines": ["The Ledger wrote down what was true. I remembered what was inconvenient. One of us is still working.", "Your quartermaster rounds. I watched him do it. I shall remember it for the rest of my life.", "Three hundred names were struck out of the capital in my years in office. I can say all of them. Would you like me to? I thought not."]
 		}
 	]
 }

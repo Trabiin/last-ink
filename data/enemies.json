@@ -38,7 +38,15 @@
 		"gannet": {"name": "Half-Gannet", "plural": "Half-Gannets", "sprite": "gannet", "blank": true, "hp": 26, "damage": 9, "speed": 46, "xp": 6, "pack": 2,
 			"tip": "Half-Gannets: you cannot hit them while they fly. When one hangs over a ring on the ground, it is about to dive there. Step out, then hit it while its beak is stuck in the sand."},
 		"saltwight": {"name": "Salt Wight", "plural": "Salt Wights", "sprite": "saltwight", "hp": 52, "damage": 9, "speed": 30, "xp": 8, "pack": 2, "inflict": {"status": "poison", "chance": 0.3, "time": 5},
-			"tip": "Salt Wights: the first time one falls, it crumbles into a heap and gathers itself. Hit the heap before the ring round it closes, or it stands up again."}
+			"tip": "Salt Wights: the first time one falls, it crumbles into a heap and gathers itself. Hit the heap before the ring round it closes, or it stands up again."},
+		"automaton": {"name": "Gilt Automaton", "plural": "Gilt Automatons", "sprite": "automaton", "hp": 58, "damage": 12, "speed": 28, "xp": 8, "pack": 1,
+			"tip": "Gilt Automaton: its brass shrugs off most of every blow. After a few swings its spring runs down and the key in its back turns slowly: hit it then. Keep out of the ring when it spins."},
+		"copyclerk": {"name": "Copy-Clerk", "plural": "Copy-Clerks", "sprite": "copyclerk", "hp": 30, "damage": 8, "speed": 34, "xp": 7, "pack": 2, "inflict": {"status": "erase", "chance": 0.35, "time": 4},
+			"tip": "Copy-Clerks: when one points its pen, a ruled line appears across the floor where you stand. Step off it before the pen strikes it through. A hit while it rules spoils the line."},
+		"sealbearer": {"name": "Seal-Bearer", "plural": "Seal-Bearers", "sprite": "sealbearer", "hp": 48, "damage": 13, "speed": 30, "xp": 8, "pack": 1,
+			"tip": "Seal-Bearer: when it heaves the Great Seal up, a ring marks where it will stamp. Get out of the ring. The stamp leaves hot wax that slows anyone who wades in, and the bearer stuck prising its seal up: hit it then."},
+		"blackbar": {"name": "Black Bar", "plural": "Black Bars", "sprite": "blackbar", "blank": true, "hp": 24, "damage": 9, "speed": 44, "xp": 7, "pack": 2, "inflict": {"status": "erase", "chance": 0.6, "time": 4},
+			"tip": "Black Bars: nothing touches one while it slides. Step out of the strip it lines up along. When it stops, a plain word shows through it: hit it then."}
 	},
 	"region_scale": {
 		"abbey": {"hp": 1.25, "damage": 1.3},
@@ -67,6 +75,10 @@
 		"terraces": {"reveller": 2, "duellist": 1, "scarecrow": 1, "inkeel": 1},
 		"saltgrave": {"breaker": 2, "netcaster": 2, "nibbler": 1},
 		"halfwave": {"saltwight": 3, "netcaster": 1, "breaker": 1},
-		"lighthouse": {"gannet": 3, "saltwight": 1, "breaker": 1}
+		"lighthouse": {"gannet": 3, "saltwight": 1, "breaker": 1},
+		"tollmarch": {"automaton": 2, "sealbearer": 2, "copyclerk": 1},
+		"ledgerside": {"copyclerk": 3, "blackbar": 1, "automaton": 1},
+		"spire": {"automaton": 2, "sealbearer": 1, "copyclerk": 1, "blackbar": 1},
+		"goldwash": {"sealbearer": 1, "blackbar": 2, "scarecrow": 1}
 	}
 }

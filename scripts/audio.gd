@@ -187,7 +187,7 @@ func pick_track() -> String:
 static func mission_track(m: Dictionary) -> String:
 	var obj: Dictionary = m.get("objective", {})
 	if str(obj.get("kind", "")) == "boss":
-		return str(obj["boss"]) if str(obj.get("boss", "")) in ["abbot", "host", "lowwater"] else "boss"
+		return str(obj["boss"]) if str(obj.get("boss", "")) in ["abbot", "host", "lowwater", "verity"] else "boss"
 	if str(m.get("map", "")).contains("tax_office"):
 		return "breakout"
 	if str(m.get("type", "")) in ["reclaim", "defense"]:
@@ -202,6 +202,8 @@ static func mission_track(m: Dictionary) -> String:
 		return "causeway"  # Chapter 3's region track (issue #29)
 	if emp != null and str(emp.territory().find(str(m.get("province", ""))).get("region", "")) == "coast":
 		return "coast"  # Chapter 4's region track (issue #30)
+	if emp != null and str(emp.territory().find(str(m.get("province", ""))).get("region", "")) == "spire":
+		return "spire"  # Chapter 5's region track (issue #31)
 	return "meadow"
 
 

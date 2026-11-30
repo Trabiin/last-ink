@@ -653,6 +653,27 @@ High Scribes try to write the Blank out of existence and instead get erased mid-
 Ledger and finally understands: the Vacancy was never her tool. It possesses her. Boss: **Verity, Unmade**, a
 tragic fight where she resists the Vacancy between phases.
 
+**Built (#31, on tracked stand-in art):** four story missions in the capital region (the Tollmarch, Ledsham, the
+Gilded Spire), with Ledsham owned by the new **Lower Chancery** faction (the clerks who do the writing, as opposed
+to the ones who sign it; spoiled ink every day when Friendly, four asks, fines and seizures as trouble). The Toll
+Wall (walk Ash up to the brass reader, which cannot read a man who is not in the Ledger, then hold the gate while
+nine thousand people from the Marches walk in), the Great Sitting (needs Goldwash Fields; the forty High Scribes
+try to write the Blank out of the Ledger and are struck out mid-sentence; Ned Tapping, the copy-boy nobody wrote
+down, joins), the Great Ledger (needs a governor at Goldwash; up the Spire's stair to the Ledger, held against
+Black Bars while the party finds Verity there; Ash picks a side at the Ledger door with a gesture), and Verity,
+Unmade (needs Neutral with the Chancery). Verity fights in the Ledger Room in three parts: the Clean Page (rows
+and columns of the room struck out: hurts and Erases), Chalk (a ring under each hero, then the white falls) and
+Drafts (fans of her own pages); at two thirds and one third she resists the Vacancy for seven seconds (nothing
+can hurt her, she cures the party's Erased and wipes her own marks, and the Vacancy sends two Black Bars instead);
+in the third part the margin closes in from the walls. Beating her locks the betrayal (#186): the chapter's end
+plays, then the betrayal scene. New enemies: Gilt Automaton (plate turns most of a blow until its spring runs
+down after three attacks), Copy-Clerk (rules a line across the floor where you stand, then strikes it through),
+Seal-Bearer (heaves the Great Seal, stamps a ring, leaves slowing wax, is stuck after), Black Bar (untouchable
+while it lines up and slides down a strip, then open while its word shows through). Light recruits Ned Tapping
+(story) and Honoria Fanshawe-Pound (Friendly Chancery). Story missions gate on Renown from 78 to 90, continuing
+Chapter 4's. Save step `20261130_chapter5` gives old saves the Chancery's Ledsham. All stand-in art is listed in
+`data/placeholders.json` and tracked in the Chapter 5 art swap issue (#268).
+
 **Chapter 6: The Margin** (~25 min)
 Ash leads the party into the Blank. Surreal final dungeon: places from earlier chapters, half-remembered, with
 scenery written as words instead of pictures. Verity's surviving fragment helps from inside. Final boss: **The

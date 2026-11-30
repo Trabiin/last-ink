@@ -455,6 +455,8 @@ Short lines (quips, hooks, a line or two in town). One clear angle each; never a
 | **The Merrow Three** (`merrow`) | one voice between three girls, in capitals when they sing; finish each other's lines. Unfinished Coast Cornish: "proper", "dreckly", "my bird", "where's that to?" | the hot-coal voice | speak at the same time in normal text |
 | **Kerra Hocking** (`kerra`), diver | short, flat, practical; dislikes talk, likes being underwater. Coast speech: "'tis", "they'm", "don't" for "doesn't" | "down", holding her breath, her dad's log | talks about her feelings, or her dad, unless asked twice |
 | **Yann Le Goff** (`yann`), salt trader | a smiling dealer who sells everything by taste; turns every subject to salt. Coast speech, lighter | salt, pinches, "a premium" | gives anything away |
+| **Ned Tapping** (`ned`), copy-boy | fifteen, quick, cheerful, a little smug; cannot leave a page alone. Ledsham clerks' quarter speech, plain | copies, hands, "first" (which one was first) | admits he was frightened under the table |
+| **Honoria Fanshawe-Pound** (`honoria`), remembrancer | grand, exact, mercenary; recites a place's history and its debts on arrival; calls people "dear" (not "sweet", which is Hortense's) | remembering, debts, "hyphenated, both halves" | forgets anything, or works without being paid |
 
 ### Saint Verity Hale (`verity`), antagonist
 - **Talks:** polite, tired, dry, genuinely kind. Long, well-built sentences, like a good archivist's letter.
@@ -545,6 +547,15 @@ never speaks; the Vacancy speaks once, through the keeper.
 |---|---|
 | Harbourmaster Loveday Pascoe (`pascoe`) | Trevail's harbourmaster and the Moot's voice when they let her. Dry, practical, proud; counts boats, never says "lost" (boats are "out"). |
 | Keeper Jory Hocking (`keeper`) | Polgarrow's keeper. In his own voice: short, kind, a little deaf ("Put the kettle on, maid"). For five days the Vacancy talks through him in black bars. |
+
+### Chapter 5 people (the Gilded Spire)
+Capital people share Ledsham's office talk: forms, offices and filing as weather. Verity's own sheet covers her
+lines as the boss (she is still herself; the Vacancy only shows in what she cannot finish saying).
+
+| Who | Note |
+|---|---|
+| Under-Registrar Winifred Pegg (`pegg`) | The Lower Chancery's voice: a tired clerk of the Correction Offices, the clerks who do the writing as opposed to the ones who sign it. Dry, quick, deadpan; explains the capital as a list of who can be wound, bribed or filed. Never raises her voice. |
+| High Scribe Grice-Tollemache-Bowes (`scribe`) | Pompous, triple-barrelled, title first (docs/NAMING.md). Speaks in the Ledger's legal capitals ("WHEREAS", "BE IT ENTERED"), and keeps going while the Sitting writes itself out mid-sentence. |
 
 ### Not built yet
 Seeds for chapters #28 to #32; flesh these out into full sheets when the character is written.

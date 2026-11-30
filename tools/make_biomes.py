@@ -61,7 +61,9 @@ SIZE = {"fortree": (3, 4), "tree": (3, 4), "fungus": (2, 2), "log": (2, 2), "fer
         # Chapter 3 (issue #29): the Velvet Causeway
         "townhall": (7, 7), "lamppost": (1, 3), "mask_stall": (4, 4), "balustrade": (3, 2),
         # Chapter 4 (issue #30): the Unfinished Coast
-        "lighthouse": (6, 6)}
+        "lighthouse": (6, 6),
+        # Chapter 5 (issue #31): the capital
+        "noticeboard": (2, 3), "bench": (2, 2), "banner": (1, 3)}
 
 BIOMES = {
     # The Frayed Meadow's own layout "a" is hand-made (maps/frayed_meadow.txt); b and c are generated.
@@ -219,6 +221,22 @@ BIOMES = {
         "landmarks": [("J", (36, 33)), ("J", (42, 35)), ("X", (38, 29)), ("B", (41, 28)), ("U", (28, 40)),
                       ("K", (31, 42)), ("A", (26, 22)), ("A", (48, 24))],
         "groves": [("Q", 3, 4, 5), ("P", 3, 4, 5), ("Z", 4, 5, 7)],
+    },
+    # Chapter 5 (issue #31): the capital, Ledsham and the streets under the Gilded Spire. The ground set is a tracked
+    # placeholder (data/placeholders.json tiles:capital); the props are existing ones.
+    "capital": {
+        "name": "The Capital Streets", "mood": "grade=1.02,0.96,0.86 mist=0.8 motes=1.0,0.9,0.6", "ground": "capital", "seed": 127,
+        "sign": "LEDSHAM|Walk on the left.|Pay on the right.",
+        "props": {"L": "lamppost", "K": "balustrade", "V": "taxbanner", "Q": "banner", "N": "noticeboard", "H": "house_d",
+                  "E": "house_e", "G": "house_g", "W": "fountain", "X": "crates", "T": "tollbooth", "Y": "bench"},
+        "border": ["H", "E", "G", "K"],
+        "scatter": [("L", 0.03, 0.35), ("K", 0.03, 0.4), ("V", 0.015, 0.4), ("X", 0.015, 0.4), ("Y", 0.01, 0.3),
+                    ("N", 0.006, 0.3)],
+        "path_r": 2.0, "patches": (7, 0.58),
+        # Landmarks: a fountain square ringed with lamps, a toll booth under tax banners, a notice board by benches.
+        "landmarks": [("W", (30, 22)), ("L", (26, 20)), ("L", (35, 20)), ("L", (26, 25)), ("L", (35, 25)),
+                      ("T", (42, 38)), ("V", (40, 36)), ("V", (47, 36)), ("N", (22, 40)), ("Y", (25, 42)), ("Q", (44, 28))],
+        "groves": [("K", 4, 4, 6), ("L", 3, 4, 5), ("X", 2, 4, 4)],
     },
 }
 
@@ -559,3 +577,6 @@ if __name__ == "__main__":
     if not only or "chapter4" in only:
         import make_chapter4  # Chapter 4's story maps (issue #30)
         make_chapter4.build_all(build, BIOMES)
+    if not only or "chapter5" in only:
+        import make_chapter5  # Chapter 5's story maps (issue #31)
+        make_chapter5.build_all(build, BIOMES)

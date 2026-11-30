@@ -16,7 +16,9 @@
 		"gaudin": {"name": "Purser Gaudin", "color": "5a5a6a", "colors": {"skin": "dcc4ac", "cloth": "30303c", "trim": "a8a8b8", "hair": "4a3a2a"}},
 		"host": {"name": "The Host", "color": "8a2a4a", "colors": {"skin": "e8d8d0", "cloth": "4a1028", "trim": "e0c070", "hair": "1a0a10"}},
 		"pascoe": {"name": "Harbourmaster Pascoe", "color": "3a6a7a", "colors": {"skin": "d8b090", "cloth": "2a3a4a", "trim": "c8b070", "hair": "8a6a4a"}},
-		"keeper": {"name": "Keeper Hocking", "color": "5a7a8a", "colors": {"skin": "c8a888", "cloth": "c8a040", "trim": "3a4a5a", "hair": "d8d4cc"}}
+		"keeper": {"name": "Keeper Hocking", "color": "5a7a8a", "colors": {"skin": "c8a888", "cloth": "c8a040", "trim": "3a4a5a", "hair": "d8d4cc"}},
+		"pegg": {"name": "Under-Registrar Pegg", "color": "3a3a5a", "colors": {"skin": "e0c0a0", "cloth": "2a2a3a", "trim": "8a8ab0", "hair": "6a4a2a"}},
+		"scribe": {"name": "High Scribe Grice-Tollemache-Bowes", "color": "c9a54a", "colors": {"skin": "e8d0b8", "cloth": "c9a54a", "trim": "6a1a2a", "hair": "e0dcd0"}}
 	},
 	"talks": {
 		"ch1_ledger_room": {"title": "Chapter 1  ·  No Such Person", "lines": [
@@ -658,6 +660,151 @@
 			["ilse", "Ilse has found a mirror in the town hall that shows her the right way round. She has been standing in front of it for an hour. She recommends it."],
 			["", "That night there is no letter on the Command Table. Quill checks twice. It is the first chapter of all this that has ended without one from Verity Hale."],
 			["", "In the dust where the letter would be, someone has drawn three black bars with a finger."]
+		]},
+		"ch5_summons": {"title": "Writ of Admission", "lines": [
+			["", "A cart comes up the Hollowmark road stacked with ledgers, roped down like hay. A woman in ink-black oversleeves walks beside it, holding the donkey by one ear."],
+			["pegg", "Winifred Pegg, Under-Registrar, Correction Offices, Ledsham. The Lower Chancery. We're the clerks who do the writing, as opposed to the ones who sign it."],
+			["pegg", "Three days ago the High Scribes shut the capital. The toll wall at Tollmarch opens for nobody whose name isn't in the Ledger. There are nine thousand people from the Marches outside it, and the white is two fields behind them."],
+			["bran", "An' you've come to us 'cause..."],
+			["pegg", "Because the wall reads the Ledger before it opens, and nobody ever told it what to do with someone who isn't in there. My lot have checked the regulations twice. Your Ash can walk straight up to the reader and stand there until it gives up."],
+			["quill", "That is, as it were, a loophole the exact size of a person."],
+			["pegg", "There's worse. The Scribes have called the Great Sitting. All forty of them at one table, writing the Blank out of the Ledger, by hand, in one go. Starting Thursday."],
+			["ninefingers", "Will it work?"],
+			["pegg", "We printed the forms for it. Nobody in the Chancery is staying in town for Thursday."],
+			["", "Pegg gives Quill a map of the Tithe Road. Someone has drawn a chalk line along it, very neat, all the way from the Blank's edge to the capital gate."]
+		]},
+		"ch5_tollmarch_intro": {"title": "The Toll Wall", "lines": [
+			["", "The toll wall at Tollmarch runs from the cliff to the river, gilded on the side that faces the road. In front of it the people of the Marches stand in a queue that has not moved for three days."],
+			["", "On the gate a brass reading-machine turns a page of names, finds nobody it wants, and stays shut."],
+			["pegg", "Toll-wardens on the steps. Clockwork. The Office bought them when the real wardens kept letting their cousins through."],
+			["bran", "Clockwork. Can you bribe it?"],
+			["pegg", "You can wind it. In the capital that's the same thing."],
+			["", "A chalk line runs along the road beside the queue, all the way to the gate, and stops a polite yard short of the brass reader."]
+		]},
+		"ch5_tollmarch_outro": {"title": "Admitted", "lines": [
+			["", "The great gate swings open on its own winch, with a noise like a ledger being dropped down a stair. The brass reader spins, looks for Ash's name, and goes on looking."],
+			["", "The queue walks in: carts, goats, grandmothers, a choir still in its robes. It takes an hour."],
+			["pegg", "Nine thousand, two hundred and six. I counted. Habit."],
+			["", "The last warden on the steps is a man: Toll-Sergeant Ruddock, on his knees, holding the gate's book of refusals in front of him with both hands."],
+			["", "High on the wall, a woman in a pale coat watches the gate for a while. Then she walks on along the top towards the capital, and does not come down."]
+		]},
+		"ch5_tollmarch_after": {"title": "The Grain Road", "lines": [
+			["pegg", "The Scribes noticed. They've sealed the clerks' quarter. Nothing goes into Ledsham but the grain carts from Goldwash, and the carters take orders from whoever holds the fields."],
+			["quill", "Item: Goldwash Fields. Granaries, wheat, and a population taxed on the grain and on the rain. Unclaimed at present, and hungry. Herewith recommended."],
+			["pegg", "Take the fields, ride in on the carts and get my lot out before Thursday. And whatever comes after Thursday."],
+			["bran", "In on a grain cart. Hazard pay's goin' up for the hay alone."]
+		]},
+		"ch5_scribes_intro": {"title": "Thursday", "lines": [
+			["", "Ledsham smells of hot wax and wet paper. In every window of the clerks' quarter someone is copying something, faster than a person should be able to."],
+			["pegg", "The college is at the end of the Ledgerway. The Sitting started at dawn: forty High Scribes at one table, writing the same line."],
+			["odile", "My mother sat on the Sitting's committee once. It took them nine years to agree on a typeface."],
+			["pegg", "This time they agreed before breakfast. That's what has my lot packing."],
+			["", "From the college roof comes a long scratching, like a great many pens on a great deal of paper. Under it, very faint, something is laughing politely."]
+		]},
+		"ch5_sitting": {"title": "The Great Sitting", "lines": [
+			["", "The college hall is lit by four hundred candles. Forty High Scribes sit at one long table in gold-edged robes, their pens moving together, every face the same shade of grey."],
+			["scribe", "WHEREAS the so-called Blank holds no Ledger entry, no licence and no fixed abode; and WHEREAS that which is not written does not exist..."],
+			["scribe", "BE IT ENTERED that the Blank is struck out, in full, in perpetuity, at this sitting, by this hand..."],
+			["", "The forty pens reach the end of the line together. At the far end of the table, one Scribe's hand goes on writing after the Scribe has stopped being there."],
+			["scribe", "...by this [[hand]], [[in]] [[the]] [[presence]] [[of]] [[the]] [[undersigned]]..."],
+			["", "They go the same way, one by one, mid-word, from the edges in. Robes settle onto empty chairs. The pens keep writing, every one of them, in a hand that belongs to nobody at the table."],
+			["vacancy", "[[Struck]] [[out]] [[in]] [[full]]. [[In]] [[perpetuity]]. thank [[you]]."],
+			["", "The Sitting's great page fills with black bars, line after line, perfectly ruled. Under the table a boy in a copy-clerk's apron is holding his breath."],
+			["ned", "Is it gone? Miss Pegg? Is it gone?"],
+			["pegg", "Ned Tapping. Come here. Leave the inkpot where it is."]
+		]},
+		"ch5_scribes_outro": {"title": "Forty Chairs", "lines": [
+			["", "When the last pen stops, the hall is quiet. Forty robes on forty chairs, and forty pens laid down in a row, as if somebody had tidied up."],
+			["ned", "I was fetching ink. Nobody writes the copy-boy down. I was under the table and it went right over me."],
+			["ninefingers", "Forty High Scribes, struck out mid-sentence. I'd salute, but I can't tell which chair to aim at."],
+			["pegg", "The Ledger's at the top of the Spire. If it's had the Scribes, the book is next. And so is she."],
+			["", "On the Sitting's great page, under the black bars, one line has been left clear in a tidy archivist's hand: 'Thank you, gentlemen. I shall take it from here. V. H.'"]
+		]},
+		"ch5_scribes_after": {"title": "The Ledger Stair", "lines": [
+			["quill", "Item: one copy-boy, Ned Tapping, signed on, wages to be agreed with Miss Pegg, who has views. Item: the Lower Chancery, out of Ledsham, every desk."],
+			["pegg", "My lot will hold the clerks' quarter. What's left of the Concord has gone up the Spire with the Ledger and the gold, and it will fight for both."],
+			["pegg", "Verity Hale walked up the Ledgerway an hour after the Sitting. Nobody stopped her. Most of the people who could have were in those robes."],
+			["pegg", "Put somebody in charge at Goldwash. If the fields go hungry the carts stop, and my lot starve in Ledsham waiting for you."]
+		]},
+		"ch5_ledger_intro": {"title": "Nine Hundred Steps", "lines": [
+			["", "The Gilded Spire goes up in gold leaf, nine hundred steps of it. Halfway up the leaf has started to peel, and under it the stone is grey and soft as old bread."],
+			["hortense", "The last time I climbed these stairs, sweet, I was carrying a report about you. I put down that you were short."],
+			["pegg", "The Ledger Room is at the top. The Concord has put everything it has left on the stairs. Mostly gold. Some of it moves."],
+			["ilse", "Nine hundred steps and a mirror on every landing. Somebody here understood how to build a staircase."]
+		]},
+		"ch5_ledger_door": {"title": "The Great Ledger", "lines": [
+			["", "The Ledger Room is round and very high. In the middle, on a stand of black iron, lies the Great Ledger: a book the size of a cart, open, its pages turning by themselves."],
+			["", "Verity Hale stands in front of it with a pencil, reading. She has taken off her coat and folded it over the stand, as if she means to be some time."],
+			["verity", "Ash. And company. I did leave the door open, but I rather hoped you would knock."],
+			["verity", "I have come to finish it. Every false entry the Concord ever made is in this book, and the Blank has only to read it to the end. Then it will stop. The clean page, at last."],
+			["verity", "You are welcome to watch. I should prefer it if you helped. I shall understand if you do neither."]
+		]},
+		"ch5_unmade": {"title": "The Last Page", "lines": [
+			["", "The pages stop. The Great Ledger lies open at its last page, and the last page is black from edge to edge with neat ruled bars, and in the middle of them, a few plain words."],
+			["verity", "That is not the Concord's hand."],
+			["verity", "That is my hand. That is my chalk ring at Polgarrow. That is the coast. That is the Abbey crypt, which I never..."],
+			["verity", "Oh. Oh, I see. I was never aiming it. It was reading over my shoulder."],
+			["vacancy", "[[Thank]] [[you]] [[for]] [[the]] [[map]]. [[Very]] [[neat]]. [[Every]] [[name]] [[in]] [[one]] [[book]]. supper."],
+			["", "The black runs off the page, down the iron stand and onto Verity's hands. She looks at them the way she once looked at her clean fingers in a room with no windows."],
+			["verity", "Ash. I am going to try to stop. I should like you to make sure."],
+			["", "Then she turns round. Her face is still her own, and her eyes are two neat black bars."]
+		]},
+		"ch5_ledger_outro": {"title": "Shut", "lines": [
+			["", "The doors of the Ledger Room close by themselves. On the far side a pen begins to write, very fast, and does not stop."],
+			["pegg", "There's a key. There's always a key. The Chancery keeps the spare in case the High Scribes lock themselves out, which they used to, weekly."],
+			["bran", "Then fetch it."],
+			["pegg", "My lot won't open that door for anyone they don't trust, and you're the town that ate a tax office. Give them a reason."],
+			["", "From the top of the Spire the gold leaf has started coming down over the capital like autumn."]
+		]},
+		"ch5_ledger_after": {"title": "Gold Leaf", "lines": [
+			["quill", "Item: the Gilded Spire, shedding. Gold leaf is coming down over the capital like snow. People sweep it into the gutters. Nobody is picking it up."],
+			["odile", "The first day in the history of the Concord that nobody picked up the gold. I should like that entered somewhere, if anywhere is left to enter it."],
+			["ninefingers", "Every form I ever signed was in that book. All of it going black, page by page. Can't say I mind the view."]
+		]},
+		"ch5_letter": {"title": "A Letter in Two Hands", "lines": [
+			["", "In the morning there is a letter on the Command Table. Nobody saw it come. The envelope is addressed in Verity Hale's hand, very neat."],
+			["letter", "'Dear Ash. I am writing this between [[pages]]. It lets me have the pen for a few minutes at a time, while it is busy elsewhere, so I shall be brief, which you know is not like me.'"],
+			["letter", "'I aimed nothing. It aimed me. Every town I ever chose for a clean page, it had chosen first, and let me find the reasons. I was always very good at finding reasons.'"],
+			["letter", "'When you come up I shall try to hold it off you. I cannot promise to manage. [[Do]] [[not]] [[come]]. come. [[Come]] [[alone]]. Bring everyone.'"],
+			["letter", "'Fondly, and rather more than fondly by now. V. H.'"],
+			["", "The last lines are in two different hands. Quill holds the letter up to the window for some time and does not say which is which."]
+		]},
+		"verity_intro": {"title": "Verity, Unmade", "lines": [
+			["", "The Ledger Room is white now, floor to dome. The Great Ledger hangs open in the middle of it, and Verity Hale stands on the air in front of it, writing on nothing with a pencil."],
+			["verity", "[[Ash]]. Ash. Good, you came. It wants you very badly. I am going to try my best to disappoint it."],
+			["vacancy", "[[Sit]] [[down]]. supper."],
+			["verity", "Do not listen to it. It has dreadful table manners. Hit me as hard as you can, and when I come up for air, hit it."]
+		]},
+		"verity_phase2": {"title": "She Resists", "lines": [
+			["", "Verity goes down on one knee in the air, holding her own wrist as if it belonged to somebody else. The white round her draws back a yard."],
+			["verity", "No. Not these ones. You have had the Scribes and the coast and half my map. You may not have these."],
+			["vacancy", "[[Plate]]. [[Clean]] [[your]] plate."],
+			["verity", "There. I have it by the collar. Quickly, while it sulks."]
+		]},
+		"verity_phase3": {"title": "Unmade", "lines": [
+			["", "The pencil snaps in Verity's hand. The black bars run down from her eyes like ink in rain."],
+			["verity", "I am losing the page. It is so much bigger than I [[thought]]. thought."],
+			["verity", "Ash, I read every draft the Concord ever hid. I never once read my own. Please do not let it write the last line."],
+			["vacancy", "[[Every]] [[name]] [[in]] [[one]] [[book]]. [[One]] [[left]] [[out]]. you."]
+		]},
+		"verity_outro": {"title": "The Last Line", "lines": [
+			["", "Verity comes down out of the air like a page falling, and Ash catches her. She weighs almost nothing. The black has gone out of her eyes."],
+			["verity", "Oh, well done. It has let go of me, for now. It has not let go of anything else."],
+			["verity", "Listen. It keeps what it eats, all of it, in a book much bigger than this one. The coast, the Scribes, my towns, your friends' homes. It will make somebody an offer. It is very good at offers."],
+			["verity", "I always thought I would be the last thing it ate. It seems I shall have to be the first thing it gives back."],
+			["", "She comes apart into pages, starting at the hem of her coat, slowly and without fuss, the way she did everything. The pages lift into the dome and out through the windows, all but one."],
+			["", "The page left in Ash's hands is blank except for two words at the top, in pencil: 'Back shortly.'"]
+		]},
+		"ch5_end": {"title": "The Night After", "lines": [
+			["", "The party comes home down the Tithe Road with half the Marches walking behind it, and behind them, over the capital, the gold leaf of the Spire still coming down."],
+			["pegg", "The Chancery has opened the granaries. We're writing the capital down again from memory, in pencil, so it can be rubbed out when we get it wrong. That's the first new rule."],
+			["quill", "Item: the Gilded Concord. Status: unclear. I have filed it under 'pending', which is where I always wanted to file it."],
+			["bran", "Big night, then. Free drinks. Somebody's payin', anyway."],
+			["", "Nobody mentions the offer Verity spoke of. In Hollowmark somebody leaves a lamp burning all night, and nobody asks who."]
+		]},
+		"ch5_close": {"title": "One Cup Too Many", "lines": [
+			["", "In the morning Quill sets out the Command Table as usual: the map, the pens, the cups. There is one cup too many."],
+			["", "He puts it back on the shelf. Then he takes it down again and leaves it out."]
 		]}
 	},
 	"beats": [
@@ -692,6 +839,7 @@
 		{"talk": "ch2_end", "when": {"cleared": ["ch2_abbot"]},
 			"card": ["Chapter 2 complete: The Copying Monks", "The Abbey's door is open and the Erasers know your name. The north is yours to hold until the Causeway calls. New goals are in the journal."]},
 		{"pick": "letter", "when": {"betrayal": "foreshadow"}},
+		{"talk": "ch5_end", "when": {"cleared": ["ch5_verity"]}},
 		{"pick": "scene", "when": {"betrayal": "locked"}},
 		{"talk": "ch3_invitation", "when": {"seen": ["ch2_end"], "held": 8}, "then": "open_region:causeway",
 			"card": ["Chapter 3: Masquerade", "New story mission: The Singer on the Quay. Lantern Quay, on the ink lake in the south-west (territory map)."]},
@@ -709,7 +857,13 @@
 		{"talk": "ch4_mirror_after", "when": {"cleared": ["ch4_mirror"]}, "card": ["New story mission: The Keeper's Light", "Polgarrow Light (territory map). Put a governor in Halfwave Bay first: Kerra will not leave the village unwatched."]},
 		{"talk": "ch4_light_after", "when": {"cleared": ["ch4_light"]}},
 		{"talk": "ch4_verity", "when": {"seen": ["ch4_light_after"]}, "card": ["New story mission: Low Water", "Halfwave Bay (territory map). The Harbour Moot will row you out onto the sea bed once they are at least Neutral with you (Diplomacy)."]},
-		{"talk": "ch4_end", "when": {"cleared": ["ch4_lowwater"]}, "card": ["Chapter 4 complete: The Sea Stops", "The tide is coming home to Halfwave a hand's width a day, and the coast knows Ilse's name. Hold the south-east until the capital calls. New goals are in the journal."]}
+		{"talk": "ch4_end", "when": {"cleared": ["ch4_lowwater"]}, "card": ["Chapter 4 complete: The Sea Stops", "The tide is coming home to Halfwave a hand's width a day, and the coast knows Ilse's name. Hold the south-east until the capital calls. New goals are in the journal."]},
+		{"talk": "ch5_summons", "when": {"seen": ["ch4_end"], "held": 14}, "then": "open_region:spire", "card": ["Chapter 5: The Gilded Spire", "New story mission: The Toll Wall. Tollmarch, at the end of the Tithe Road in the west (territory map)."]},
+		{"talk": "ch5_tollmarch_after", "when": {"cleared": ["ch5_tollmarch"]}, "card": ["New story mission: The Great Sitting", "Ledsham, the clerks' quarter of the capital (territory map). Claim Goldwash Fields first: the grain carts are the only way in."]},
+		{"talk": "ch5_scribes_after", "when": {"cleared": ["ch5_scribes"]}, "card": ["New story mission: The Great Ledger", "The Gilded Spire (territory map). Put a governor in Goldwash Fields first: the Chancery's carts have to keep running."]},
+		{"talk": "ch5_ledger_after", "when": {"cleared": ["ch5_ledger"]}},
+		{"talk": "ch5_letter", "when": {"seen": ["ch5_ledger_after"]}, "card": ["New story mission: Verity, Unmade", "The Gilded Spire. The Lower Chancery keeps the key to the Ledger Room: be at least Neutral with them (Diplomacy), with 90 Renown behind you."]},
+		{"talk": "ch5_close", "when": {"seen": ["ch5_end"]}, "card": ["Chapter 5 complete: The Gilded Spire", "The Concord is gone from its own capital and the Lower Chancery holds Ledsham. Somewhere in the white, something is keeping a book. New goals are in the journal."]}
 	],
 	"goals": [
 		{"text": "Escape the tax office", "chapter": "ch1", "hint": "Out of the cell block, through the tax hall, and away through the square", "done": {"cleared": ["ch1_breakout"]}, "show": {"active": true}},
@@ -757,6 +911,16 @@
 		{"text": "Low Water", "chapter": "ch4", "hint": "Story mission at Halfwave Bay", "done": {"cleared": ["ch4_lowwater"]}, "show": {"seen": ["ch4_verity"]}},
 		{"text": "Win the Harbour Moot's friendship", "chapter": "ch4", "hint": "A Friendly Moot fishes for Hollowmark too, and a salt trader comes up from the coast", "done": {"standing": {"moot": "friendly"}}, "show": {"seen": ["ch4_end"]}},
 		{"text": "Hold Polgarrow Light", "chapter": "ch4", "hint": "Claim it from the Command Table", "done": {"owns": ["lighthouse"]}, "show": {"seen": ["ch4_end"]}},
-		{"text": "Hold fifteen provinces", "chapter": "ch4", "hint": "Claim, reclaim or win land by treaty", "done": {"held": 15}, "show": {"seen": ["ch4_end"]}}
+		{"text": "Hold fifteen provinces", "chapter": "ch4", "hint": "Claim, reclaim or win land by treaty", "done": {"held": 15}, "show": {"seen": ["ch4_end"]}},
+		{"text": "The Toll Wall: open the gate at Tollmarch", "chapter": "ch5", "hint": "Story mission at Tollmarch, at the end of the Tithe Road", "done": {"cleared": ["ch5_tollmarch"]}, "show": {"seen": ["ch5_summons"]}},
+		{"text": "Take Goldwash Fields", "chapter": "ch5", "hint": "Claim it from the Command Table: the grain carts into Ledsham answer to whoever holds the fields", "done": {"owns": ["goldwash"]}, "show": {"seen": ["ch5_tollmarch_after"]}},
+		{"text": "The Great Sitting: get the clerks out of Ledsham", "chapter": "ch5", "hint": "Story mission at Ledsham", "done": {"cleared": ["ch5_scribes"]}, "show": {"seen": ["ch5_tollmarch_after"]}},
+		{"text": "Put a governor in Goldwash Fields", "chapter": "ch5", "hint": "The Chancery's carts have to keep running", "done": {"governs": ["goldwash"]}, "show": {"seen": ["ch5_scribes_after"]}},
+		{"text": "The Great Ledger: climb the Spire", "chapter": "ch5", "hint": "Story mission at the Gilded Spire", "done": {"cleared": ["ch5_ledger"]}, "show": {"seen": ["ch5_scribes_after"]}},
+		{"text": "Win Neutral standing with the Lower Chancery", "chapter": "ch5", "hint": "Gifts, trade and the Chancery's asks in Diplomacy{tag:diplomacy}", "done": {"standing": {"chancery": "neutral"}}, "show": {"seen": ["ch5_ledger_after"]}},
+		{"text": "Verity, Unmade", "chapter": "ch5", "hint": "Story mission at the Gilded Spire", "done": {"cleared": ["ch5_verity"]}, "show": {"seen": ["ch5_letter"]}},
+		{"text": "Win the Lower Chancery's friendship", "chapter": "ch5", "hint": "A Friendly Chancery sends its spoiled ink to Hollowmark, and the Remembrancer comes looking for work", "done": {"standing": {"chancery": "friendly"}}, "show": {"seen": ["ch5_close"]}},
+		{"text": "Earn 100 Renown", "chapter": "ch5", "hint": "Missions, expeditions and the Chancery's asks earn Renown", "done": {"renown": 100}, "show": {"seen": ["ch5_close"]}},
+		{"text": "Hold seventeen provinces", "chapter": "ch5", "hint": "Claim, reclaim or win land by treaty", "done": {"held": 17}, "show": {"seen": ["ch5_close"]}}
 	]
 }

@@ -42,7 +42,7 @@
 		"mountain": {"name": "Mountain pass", "maps": ["scarth", "scarth_b", "scarth_c"]},
 		"causeway": {"name": "Bridge-city", "maps": ["causeway", "causeway_b", "causeway_c"]},
 		"coast": {"name": "Unfinished coast", "maps": ["coast", "coast_b", "coast_c"]},
-		"capital": {"name": "Capital streets", "maps": []}
+		"capital": {"name": "Capital streets", "maps": ["capital", "capital_b", "capital_c"]}
 	},
 	"provinces": [
 		{
@@ -131,7 +131,7 @@
 		},
 		{
 			"id": "ledgerside", "name": "Ledsham", "region": "spire", "biome": "capital", "pos": [0.254, 0.107], "weight": 1.0,
-			"owner": "concord", "fray": 2, "output": {"gilt": 8, "ink": 1}, "sites": ["Correction offices"],
+			"owner": "chancery", "fray": 2, "output": {"gilt": 8, "ink": 1}, "sites": ["Correction offices"],
 			"favors": "lore", "favors_why": "Clerks respect whoever spots the error first.",
 			"blurb": "The clerks' quarter, where history is edited weekly, by committee, with biscuits."
 		},

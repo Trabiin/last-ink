@@ -9,7 +9,8 @@ extends MissionObjectives
 ## scripts/turncoat.gd with that hero's kit, their name on the bar, and talks under the "talks" prefix.
 ## The map marks where the boss stands with "@mark<char> boss". The arena has no Blank and no
 ## stream of Nibblers; phase 2 calls in a few adds (BOSSES[id].adds).
-## Talks (data/dialogue.json): <boss>_intro, <boss>_phase2, <boss>_outro. Each plays once per
+## Talks (data/dialogue.json): <boss>_intro, <boss>_phase2, <boss>_outro (and <boss>_phase3 for a boss with a third part,
+## BOSSES[id].phase3_at: Verity, issue #31). Each plays once per
 ## campaign, so retrying after a wipe goes straight back into the fight (from the autosave made
 ## at the arena entrance; there are no autosaves mid-fight).
 
@@ -44,6 +45,14 @@ const BOSSES := {
 		"phase_say": "The tide is turning. When the bay is hatched, find a dry bank.",
 		"approach": "Walk out onto the sea bed", "done": "The sea comes home",
 		"phase2_at": 0.5, "adds": "breaker", "adds_max": 2, "adds_every": 16.0, "plural": "Low Water",
+	},
+	"verity": {  # Chapter 5 (issue #31): three parts, and she resists the Vacancy between them
+		"script": preload("res://scripts/verity_unmade.gd"),
+		"name": "VERITY, UNMADE", "title": "The Clean Page", "phase2_title": "Unmade", "phase3_title": "The Margin",
+		"phase_say": "She is holding the Vacancy off. Deal with the bars it sends.",
+		"phase3_say": "She has it by the collar again. Then the white closes in from the walls: keep to the middle.",
+		"approach": "Go up into the Ledger Room", "done": "She comes down out of the air",
+		"phase2_at": 0.66, "phase3_at": 0.33, "adds": "blackbar", "adds_max": 2, "adds_every": 18.0, "plural": "Verity",
 	},
 	"turncoat": {  # the climax betrayal (issue #186): the name and title come from who it is
 		"script": preload("res://scripts/turncoat.gd"),
@@ -130,7 +139,7 @@ func update(delta: float) -> void:
 						Fx.burst(main.entities, (e as Node2D).global_position, [Color.WHITE, Color.BLACK], 10, 60.0)
 						(e as Node).queue_free()
 				return
-			if boss.phase == 2:
+			if boss.phase >= 2:
 				adds_t -= delta
 				if adds_t <= 0.0:
 					adds_t = float(info["adds_every"])
@@ -145,12 +154,13 @@ func update(delta: float) -> void:
 			pass
 
 
-func _on_phase(_p: int) -> void:
-	main.hud.say(tr(str(info["phase_say"])), 3.0)
+func _on_phase(p: int) -> void:
+	main.hud.say(tr(str(info.get("phase3_say", info["phase_say"]) if p >= 3 else info["phase_say"])), 3.0)
 	Audio.sfx("burst", 0.6)
-	adds_t = 1.2
-	if not Dialogue.is_seen("talk:" + _talk_id("phase2")):
-		main.play_talk(_talk_id("phase2"))
+	adds_t = 1.2 if p == 2 else float(info["adds_every"]) * 0.5
+	var part := "phase3" if p >= 3 else "phase2"
+	if not Dialogue.is_seen("talk:" + _talk_id(part)):
+		main.play_talk(_talk_id(part))
 
 
 ## A few clerks join in phase 2, from the edges of the arena.
@@ -233,13 +243,19 @@ class BossBar extends Control:
 			r = clampf(float(fight.boss.hp) / float(fight.boss.max_hp), 0.0, 1.0)
 			phase = fight.boss.phase
 		var ramp: Array = UiSkin.RAMP["enemy"] if phase == 1 else [Color("33141a"), Color("5c2a26"), Color("85402f"), Color("a85d3e")]
+		var pins := [float(fight.info.get("phase2_at", 0.5))]
+		if fight.info.has("phase3_at"):
+			pins.append(float(fight.info["phase3_at"]))
 		UiSkin.frame(self, Rect2(x - 3, y - 2, w + 6, 11))
-		UiSkin.bar(self, Rect2(x, y + 1, w, 5), r, ramp, {"ghost": lag, "notches": [float(fight.info.get("phase2_at", 0.5))],
-			"hatch": Access.danger_patterns and phase == 2})
-		var px := roundf(x + w * float(fight.info.get("phase2_at", 0.5)))  # where phase 2 starts: a brass pin
-		draw_rect(Rect2(px - 1, y - 3, 3, 1), UiSkin.BRASS[3])
-		draw_rect(Rect2(px, y - 2, 1, 2), UiSkin.BRASS[2])
+		UiSkin.bar(self, Rect2(x, y + 1, w, 5), r, ramp, {"ghost": lag, "notches": pins,
+			"hatch": Access.danger_patterns and phase >= 2})
+		for pin in pins:  # where each later part starts: a brass pin
+			var px := roundf(x + w * float(pin))
+			draw_rect(Rect2(px - 1, y - 3, 3, 1), UiSkin.BRASS[3])
+			draw_rect(Rect2(px, y - 2, 1, 2), UiSkin.BRASS[2])
 		var sub: String = fight.info["title"] if phase == 1 else tr(str(fight.info["phase2_title"]))
+		if phase >= 3 and fight.info.has("phase3_title"):
+			sub = tr(str(fight.info["phase3_title"]))
 		var sw := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(7)).x
 		draw_string_outline(f, Vector2(x + w - sw, y - 4), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(7), 2, Color(0, 0, 0, 0.8 * a))
 		draw_string(f, Vector2(x + w - sw, y - 4), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(7), Color(0.8, 0.76, 0.68, a) if phase == 1 else Color("ff8a7a", a))
