@@ -129,3 +129,39 @@ Corporal Daro is non-binary (they/them).
 (grade, ink, pix336, pix168), and `tools/shot.gd ... scene=town talk=quill_first portraits=OUT_DIR/pix336`
 shows one in the real dialogue box without touching `assets/portraits/` (`skip=N` starts N lines in).
 Comparison images: project files `last-ink/art-pass/portrait-style/`.
+
+## Coloured woodcut style (trial 2026-11-25/30, parked)
+
+Ojon liked a hand-coloured woodcut look for the dialogue portraits ("less generic" than the painterly
+style) and approved the v2 test of Ash and Bran on 2026-11-30. The rest of the cast is **not** converted
+yet; pick this up when Ojon asks. Test images, raws and prompts: project files
+`last-ink/portraits/woodcut-colour-test/` (v2 = `v2-softer/`). The same look in a roundel, without colour,
+is the plan for the journal portraits (#257).
+
+Workflow per character:
+
+1. **Generate** (OpenAI, about $0.055 a call at 1024x1536, medium):
+   `python3 tools/openai_image.py raw/<id>.png "<STYLE><character paragraph>" --ref <style-ref.png> --size 1024x1536 --what "woodcut portrait <id>"`
+   - Reference: ONLY the woodcut example `last-ink/portraits/journal-style-test/woodcut/style-ref.png`
+     (Ojon's example, kept in project files). Do **not** pass the old portrait or the sprite as a
+     reference: both pull the result back to fine anime lines (tested).
+   - Design comes from the text: the character paragraph in `last-ink/portraits/portrait-prompts.md`,
+     written to match the sprite (the sprite is canon for design). Name the accent colour.
+   - STYLE (`style2` in the test's prompts.json):
+
+     ```
+     A character portrait in the exact art style of the reference image: a ROUGH, CRUDE late-16th-century woodcut broadside print, cut with a knife into a wood block: few, thick, gouged black lines of uneven weight, coarse parallel hatching for shadows, big areas left plain, no fine pen detail, no sketchy strokes. Realistic weathered period face drawn with a few hard cuts, small eyes, plain features. Then HAND-COLOURED like a period pamphlet: flat, uneven watercolour washes laid over the print that sometimes miss the lines, a few muted earthy colours plus the character's one accent colour; no gradients, no glow. Absolutely not anime or manga, not a modern illustration. Waist-up portrait, body turned three-quarters, centred, the figure filling the frame and cut off at the waist by the bottom edge. Plain flat light grey background (#d0d0d0), no border, no text, no paper texture. The person: 
+     ```
+2. **Tone pass** (free): `python3 tools/woodcut_tone.py raw/<id>.png toned/<id>.png` (soft 0.8 is the
+   approved v2). Raw skin comes out pale and flat and the hatching too heavy ("too much", Ojon); this warms
+   and shades the skin and softens the thin hatching. Check `toned/<id>-mask.png`: the skin mask must not
+   leak onto clothes (raise the saturation floor in the script for that character if it does).
+3. **Convert**: `python3 tools/cut_portraits.py toned/ <out dir>` (cut-out and 224x336 pixel art). Watch
+   for a pale fringe on light metal edges (Bran's axe in the test).
+4. **Judge in game without touching assets**: `tools/shot.gd ... portraits=<out dir>` swaps the portraits
+   on every screen. Screens that show portraits: `scene=town talk=<talk> skip=1` (dialogue box),
+   `scene=command act=bond:<id>:1` (bond scene), `act=help:<topic>` (help card),
+   `act=epilogue:<ids>`, `act=call:journal_view.open:people` (journal sketch).
+5. **Before replacing assets/portraits**: keep the old files as a backup in project files, and ask Ojon about
+   any portrait he hand-edited (Merrow, Warden). Expressions (#107) must use the same style. Follow the cost
+   rule: one call first, compare with the estimate, then the batch (28 portraits about $1.55, about $2 with retries).
