@@ -663,3 +663,20 @@ func test_blackbar_strip_misses_whoever_steps_aside() -> void:
 	b.global_position = b.lane_from + b.lane_dir * b.lane_len
 	b._strike()
 	check_eq(hero.hp, hp0, "stepped aside: no strike")
+
+
+## The title's "Chapter 5" test shortcut lands in town with the summons waiting (for playtesting the chapter).
+func test_title_shortcut_starts_chapter5() -> void:
+	var title := await goto("res://scenes/title.tscn", 10)
+	if title == null:
+		return
+	title._on_choice("ch5_test")
+	var hub := await wait_scene(HUB)
+	if hub == null:
+		return
+	for i in 30:
+		if hub.dialogue_box.visible:
+			break
+		await frames(2)
+	check(hub.dialogue_box.visible and hub.story_beat.get("talk", "") == "ch5_summons", "the summons plays")
+	check(Progress.level("odile") >= 10, "the bench is levelled too")
