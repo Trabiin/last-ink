@@ -356,6 +356,7 @@ func test_copy_to_file_and_back_round_trip() -> void:
 	check(Saves.load_and_play("3"), "load the imported save")
 	check_eq(JSON.stringify(Empire.to_dict()), JSON.stringify(JSON.parse_string(JSON.stringify(before))), "campaign survives the trip")
 	check_eq(Saves.current_slot, "3", "playing from the slot it went into")
+	await wait_scene(Saves.HUB_SCENE)  # let the scene change finish before the next test
 
 
 func test_old_saves_load_from_a_file_into_the_latest_build() -> void:
