@@ -535,7 +535,7 @@ class Draft extends HostWord:
 		var font := ThemeDB.fallback_font
 		var shown := tr(word)
 		var fs := Access.fs(8)
-		var w := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(8)).x
 		var at := Vector2(-w / 2.0, 3.0 + sin(t * 10.0) * 0.8)
 		draw_rect(Rect2(at + Vector2(-2, -fs + 1), Vector2(w + 4, fs + 2)), Color(VerityUnmade.PAPER, 0.95))
-		draw_string(font, at, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, VerityUnmade.INK)
+		draw_string(font, at, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(8), VerityUnmade.INK)

@@ -189,7 +189,7 @@ func _draw_overlay() -> void:
 	elif state == S_OPEN:  # the plain word, showing through the ink: it is open
 		var f := ThemeDB.fallback_font
 		var fs := Access.fs(7)
-		var w := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w := f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(7)).x
 		var at := Vector2(-w / 2.0, -18)
 		overlay.draw_rect(Rect2(at + Vector2(-2, -fs + 1), Vector2(w + 4, fs + 2)), Color(0.96, 0.94, 0.88, 0.92))
-		overlay.draw_string(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, BAR)
+		overlay.draw_string(f, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, Access.fs(7), BAR)
