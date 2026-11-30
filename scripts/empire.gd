@@ -30,6 +30,7 @@ const SCAR_FRAY := 2  # per day while a surge scar lasts
 const SURGE_FRAY := 12
 const VELVET_PATRONAGE := 4  # Gilt a day from a Friendly Velvet Nobility (issue #29)
 const MOOT_CATCH := 3  # Supplies a day from a Friendly Harbour Moot (issue #30)
+const CHANCERY_INK := 1  # Ink a day from a Friendly Lower Chancery (issue #31)
 const SURGE_SCAR_DAYS := 3
 const SURGE_WARNING_DAYS := 2
 const SURGE_GAP := [3, 5]  # days between surges
@@ -1932,6 +1933,8 @@ func _diplomacy_ledger(lines: Array) -> void:
 		lines.append({"label": tr("Velvet Nobility: patronage"), "gilt": velvet_patronage(), "supplies": 0, "ink": 0, "note": tr("Friendly")})
 	if moot_catch() > 0:
 		lines.append({"label": tr("Harbour Moot: the catch list"), "gilt": 0, "supplies": moot_catch(), "ink": 0, "note": tr("Friendly")})
+	if chancery_ink() > 0:
+		lines.append({"label": tr("Lower Chancery: the spoiled ink"), "gilt": 0, "supplies": 0, "ink": chancery_ink(), "note": tr("Friendly")})
 	if eraser_insight() > 0:
 		lines.append({"label": tr("Erasers: drafts from the readings"), "gilt": 0, "supplies": 0, "ink": 0, "note": tr("+%d Insight") % eraser_insight()})
 
@@ -1944,6 +1947,11 @@ func velvet_patronage() -> int:
 ## Supplies a day in salt fish once the Harbour Moot is Friendly (issue #30).
 func moot_catch() -> int:
 	return MOOT_CATCH if has_perk("moot") and _faction_on_map("moot") else 0
+
+
+## Ink a day once the Lower Chancery is Friendly: the copies that came out wrong, sent to Hollowmark (issue #31).
+func chancery_ink() -> int:
+	return CHANCERY_INK if has_perk("chancery") and _faction_on_map("chancery") else 0
 
 
 ## Insight a day the Erasers' drafts bring in once they are Friendly (issue #28).

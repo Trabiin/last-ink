@@ -19,6 +19,10 @@ extends RefCounted
 ##   netcaster - scripts/netcaster.gd: Chapter 4 drowned netter; hangs back, whirls and throws a net that slows (#30)
 ##   gannet   - scripts/gannet.gd: Chapter 4 half-gannet; circles out of reach, marks a spot, dives, sticks in the sand (#30)
 ##   saltwight - scripts/saltwight.gd: Chapter 4; lunges, and crumbles into a heap that stands up again unless broken (#30)
+##   automaton - scripts/automaton.gd: Chapter 5 gilt toll-warden; armoured, swings or spins, open only when it winds down (#31)
+##   copyclerk - scripts/copyclerk.gd: Chapter 5; hangs back like a Spitter and rules a short struck line where you stand (#31)
+##   sealbearer - scripts/sealbearer.gd: Chapter 5; heaves the Great Seal, stamps a marked ring, leaves slowing wax (#31)
+##   blackbar - scripts/blackbar.gd: Chapter 5 redaction; slides a marked strip untouchable, open while its word shows (#31)
 ## A kind can reuse another's behaviour with its own art: "script" names the behaviour (a key of
 ## SCRIPTS), "sprite" the sprite set (data/sprites.json). The marsh reedling spits like a Spitter;
 ## the mill scarecrow and the Guild sellsword chase and lunge like a Nibbler.
@@ -40,6 +44,10 @@ const SCRIPTS := {
 	"netcaster": preload("res://scripts/netcaster.gd"),
 	"gannet": preload("res://scripts/gannet.gd"),
 	"saltwight": preload("res://scripts/saltwight.gd"),
+	"automaton": preload("res://scripts/automaton.gd"),
+	"copyclerk": preload("res://scripts/copyclerk.gd"),
+	"sealbearer": preload("res://scripts/sealbearer.gd"),
+	"blackbar": preload("res://scripts/blackbar.gd"),
 }
 
 static var _data := {}

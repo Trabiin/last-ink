@@ -400,6 +400,199 @@
 						"text": "Wreckers off the coast take %d Supplies from a cart out of %s. The Moot says they have never heard of them. Everyone on the coast is somebody's cousin."}
 				]
 			}
+		},
+		{
+			"id": "chancery",
+			"name": "The Lower Chancery",
+			"short": "Chancery",
+			"province": "ledgerside",
+			"start": -26,
+			"respects": "lore",
+			"drift": 0,
+			"floor": -100,
+			"color": "3a3a5a",
+			"ui_color": "a8a8d8",
+			"wants": "Paper, candles, wages on time, and nobody above them signing things they have not read.",
+			"blurb": "The clerks of Ledsham who did the Concord's actual writing: corrections, copies, receipts and Erasures, in triplicate, for people in gold robes who signed without reading. With the High Scribes gone they are the only people left in the capital who know where anything is filed.",
+			"envoy_title": "Temporary clerk",
+			"react": {
+				"claim_near": -3,
+				"erased_near": -5,
+				"lamp_near": 4,
+				"why_claim": "More land filed under 'Hollowmark, irregular'",
+				"why_erased": "The white took another page of the capital",
+				"why_lamp": "A Wardlamp lit near Ledsham: something to copy by"
+			},
+			"perk": {
+				"text": "The Chancery sends Hollowmark its spoiled ink: 1 Ink a day"
+			},
+			"deals": {
+				"gift": {
+					"name": "Send paper and candles",
+					"cost": {
+						"gilt": 25,
+						"supplies": 5
+					},
+					"standing": 8,
+					"cooldown": 2,
+					"text": "A cart of paper, candles and pen-knives goes up to Ledsham. The Chancery counts it, signs for it in triplicate and sends you a copy of the receipt, which is how clerks say thank you."
+				},
+				"intel": {
+					"name": "Borrow the survey office",
+					"cost": {
+						"gilt": 20
+					},
+					"cooldown": 4,
+					"insight": 5,
+					"warning_days": 5,
+					"text": "Your envoy spends a night in the Chancery's survey office, where every report the Concord ever ignored is filed by date. The white leaves paperwork too: +1 day of surge warning for a few days."
+				},
+				"trade": {
+					"name": "Hire the copying room",
+					"cost": {
+						"gilt": 45
+					},
+					"daily": {
+						"gilt": 3
+					},
+					"text": "The Chancery copies Hollowmark's contracts, deeds and toll passes at the capital's rate and sells them on at a profit. Some of the profit even comes back."
+				},
+				"aid": {
+					"name": "Send out the clerks with ledgers",
+					"standing": -15,
+					"text": "Forty clerks come down the Tithe Road with ledgers and lamps and write your province down as fast as the white rubs it out. The Blank lands at half strength."
+				},
+				"cede": {
+					"name": "Ask the Chancery for Ledsham",
+					"standing": -35,
+					"text": "The Chancery votes by show of pens. Ledsham goes into Hollowmark's keeping, on the understanding that the filing system stays exactly where it is and nobody alphabetises anything."
+				}
+			},
+			"asks": [
+				{
+					"id": "chancery_wages",
+					"name": "Pay the clerks' back wages",
+					"tier": "hostile",
+					"below": "neutral",
+					"kind": "deliver",
+					"cost": {
+						"gilt": 30,
+						"supplies": 8
+					},
+					"days": 5,
+					"repeat": 9,
+					"refuse": -3,
+					"text": "The Concord has not paid the Lower Chancery since the Blank reached the Tithe Road. Four hundred clerks, three months. The Chancery does not expect Hollowmark to pay it all. It would like to see whether Hollowmark pays anything.",
+					"reward": {
+						"standing": 9,
+						"insight": 3
+					},
+					"fail": {
+						"standing": -5
+					},
+					"done_text": "Paid, receipted and filed under 'unexpected'. The clerks have started calling Hollowmark 'the irregular town' in a tone that is almost warm.",
+					"fail_text": "Nothing came. The Chancery has filed Hollowmark next to the Concord, which is not where you want to be filed."
+				},
+				{
+					"id": "chancery_seals",
+					"name": "Raid the Office of Seals",
+					"tier": "wary",
+					"kind": "raid",
+					"target": "concord",
+					"days": 8,
+					"repeat": 14,
+					"refuse": -3,
+					"text": "The Office of Seals still holds every clerk's warrant, and a warrant can be revoked. The Chancery would sleep better if a few Concord strongrooms were lighter. Win a Raid on Concord land.",
+					"reward": {
+						"standing": 11,
+						"ink": 2
+					},
+					"fail": {
+						"standing": -4
+					},
+					"done_text": "The warrants came back in a sack. The Chancery burned them in the Ledgerway, one at a time, reading each name aloud first.",
+					"fail_text": "No raid. The Office of Seals still has every warrant, and the Chancery still jumps when anyone knocks."
+				},
+				{
+					"id": "chancery_roads",
+					"name": "Keep the white off the capital roads",
+					"tier": "neutral",
+					"kind": "fray",
+					"max": 30,
+					"days": 10,
+					"repeat": 16,
+					"refuse": -3,
+					"text": "The grain carts and the clerks' carts share the same roads, and the roads are fraying. Keep the white back from every province of yours near Ledsham for ten days, and the Chancery will believe you mean to stay.",
+					"reward": {
+						"standing": 12,
+						"gilt": 20,
+						"boon": {
+							"kind": "ward",
+							"per_day": -1,
+							"days": 5
+						}
+					},
+					"fail": {
+						"standing": -5
+					},
+					"done_text": "Ten days of carts in and carts out. The Chancery has started copying Hollowmark's road reports into its own, which is the highest compliment a clerk can pay.",
+					"fail_text": "The white took a stretch of the grain road. The Chancery went hungry for two days and wrote it all down."
+				},
+				{
+					"id": "chancery_lamp",
+					"name": "Light the Ledgerway",
+					"tier": "neutral",
+					"kind": "lamp",
+					"days": 10,
+					"repeat": 0,
+					"refuse": -2,
+					"text": "The clerks copy by candle, and since the Spire went white the candles do not last the night. A Wardlamp near Ledsham would give four hundred people something to read by.",
+					"reward": {
+						"standing": 9,
+						"insight": 4
+					},
+					"fail": {
+						"standing": -4
+					},
+					"done_text": "The clerks call your lamp 'the night shift'. Every window in Ledsham faces it.",
+					"fail_text": "No lamp. The Chancery copies by candle, and the candles keep going out."
+				}
+			],
+			"trouble": {
+				"hostile_gap": [
+					6,
+					8
+				],
+				"wary_gap": [
+					9,
+					12
+				],
+				"events": [
+					{
+						"kind": "fine",
+						"gilt": [
+							8,
+							16
+						],
+						"tiers": [
+							"hostile",
+							"wary"
+						],
+						"text": "The Chancery bills Hollowmark for filing a complaint about Hollowmark. Paying costs %d Gilt and saves a great deal of correspondence."
+					},
+					{
+						"kind": "seize",
+						"supplies": [
+							4,
+							8
+						],
+						"tiers": [
+							"hostile"
+						],
+						"text": "A cart with %d Supplies on it, out of %s, is impounded at Ledsham for irregular paperwork. The forms to get it back are being drawn up."
+					}
+				]
+			}
 		}
 	]
 }

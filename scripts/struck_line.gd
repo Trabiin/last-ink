@@ -17,6 +17,8 @@ var rect := Rect2()
 var warn := 1.1
 var last := 4.0
 var damage := 5
+var kind := ""  # an enemy kind whose "inflict" (data/enemies.json) a hit can carry: a Copy-Clerk's line can Erase (#31)
+var erase_time := 0.0  # seconds of the Erased status every hit gives (Verity's clean page, #31)
 var t := 0.0
 var tick := 0.0
 var seed_v := 0
@@ -73,7 +75,11 @@ func _hurt() -> void:
 			# Pushed out sideways, off the struck line, from its centre.
 			var c := rect.get_center()
 			var from := Vector2(p.x, c.y) if horizontal() else Vector2(c.x, p.y)
-			hero.take_hit(Empire.damage_to_party(damage), from, 140.0)
+			if hero.take_hit(Empire.damage_to_party(damage), from, 140.0):
+				if kind != "":
+					Status.struck_kind(kind, hero)
+				if erase_time > 0.0:
+					Status.apply(hero, "erase", erase_time)
 
 
 func _draw() -> void:

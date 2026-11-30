@@ -146,7 +146,13 @@ func test_mission_maps_come_from_the_biome_pool() -> void:
 	check(MissionTypes.map_for("gutterwoods") in woods, "woods: %s" % MissionTypes.map_for("gutterwoods"))
 	var meadow := ["res://maps/frayed_meadow.txt", "res://maps/meadow_b.txt", "res://maps/meadow_c.txt"]
 	check(MissionTypes.map_for("whitewater") in meadow, "meadow: %s" % MissionTypes.map_for("whitewater"))
+	var capital := ["res://maps/capital.txt", "res://maps/capital_b.txt", "res://maps/capital_c.txt"]
+	check(MissionTypes.map_for("ledgerside") in capital, "capital (Chapter 5): %s" % MissionTypes.map_for("ledgerside"))
+	var prov: Dictionary = Empire.territory().find("ledgerside")  # every biome has its maps now: an unknown one stands in for empty
+	var was: String = prov["biome"]
+	prov["biome"] = "unmapped"
 	check_eq(MissionTypes.map_for("ledgerside"), MissionTypes.MAP, "an empty pool falls back to the meadow")
+	prov["biome"] = was
 	check(MissionTypes.map_for("abbey") in ["res://maps/abbey.txt", "res://maps/abbey_b.txt", "res://maps/abbey_c.txt"], "the Abbey has its own layouts (issue #28)")
 
 

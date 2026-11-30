@@ -154,7 +154,7 @@ func _on_offer(id: String, offer: InkMenu, prev: Dictionary) -> void:
 
 
 func _on_slot(id: String) -> void:
-	if id in ["command", "boss_test", "heroes_test", "map_test", "error_test"]:
+	if id in ["command", "boss_test", "heroes_test", "map_test", "ch5_test", "error_test"]:
 		_on_choice(id)
 	elif id == "back" or id == "cancel":
 		slots.visible = false
@@ -206,6 +206,32 @@ func _on_choice(id: String) -> void:
 			Empire.res["gilt"] = 900
 			Empire.res["supplies"] = 160
 			get_tree().change_scene_to_file(Saves.COMMAND_SCENE)
+		"ch5_test":  # the story as far as the end of Chapter 4, for playing Chapter 5 (issue #31)
+			Saves.pending = {}
+			Empire.reset()
+			Story.begin()
+			for pid in ["meadow", "oldmill", "lampwick", "saltreed", "candlemere", "ossuary", "quillpine", "goldwash",
+					"terraces", "lanternquay", "halfwave", "lighthouse", "inkmere"]:
+				Empire.territory().find(pid)["owner"] = "you"
+			for rid in ["gristle", "ninefingers", "abeyance", "velvette", "hortense", "saffron", "nan", "ilse", "kerra", "odile", "quill"]:
+				if not Empire.recruits.has(rid):
+					Empire.recruits[rid] = {"role": "idle", "target": "", "injured": 0}
+			for m in ["meadow_prologue", "ch1_breakout", "act1_concord", "auditor_duel", "ch2_candleford", "ch2_hall", "ch2_crypt",
+					"ch2_abbot", "ch3_quay", "ch3_masquerade", "ch3_shallows", "ch3_wharf", "ch3_host", "ch4_harbour", "ch4_mirror",
+					"ch4_light", "ch4_lowwater"]:
+				Empire.missions_cleared.append(m)
+			for t in ["meadow_intro", "ch1_arrest", "ch1_takeover", "act1_rumours", "act1_writ", "act1_concord_after", "act1_end",
+					"ch2_bells", "ch2_candleford_after", "ch2_hall_ready", "ch2_hall_after", "ch2_hild", "ch2_verity_after", "ch2_end",
+					"ch3_invitation", "ch3_quay_after", "ch3_masquerade_after", "ch3_two_rapiers", "ch3_wharf_after", "ch3_end",
+					"ch4_tide", "ch4_harbour_after", "ch4_mirror_after", "ch4_light_after", "ch4_verity", "ch4_end"]:
+				Dialogue.mark_seen("talk:" + t)
+			for r in ["abbey", "causeway", "coast"]:
+				Empire.open_region(r, true)
+			Empire.res["renown"] = 80
+			Empire.res["gilt"] = 600
+			Empire.res["supplies"] = 120
+			Progress.award(Progress.field_ids(), Progress.xp_to_reach(16))  # every field hero, for picking a squad
+			get_tree().change_scene_to_file(Saves.HUB_SCENE)
 		"options":
 			menu.visible = false
 			OptionsView.popup(self).closed.connect(func(): menu.visible = true)
@@ -231,6 +257,7 @@ func _on_choice(id: String) -> void:
 				{"id": "boss_test", "label": tr("Boss: The Auditor"), "detail": tr("fresh level 6 party, straight into the fight")},
 				{"id": "heroes_test", "label": tr("New heroes"), "detail": tr("fresh town with Ottoline, Jessamy, Odile and Fauvette already hired")},
 				{"id": "map_test", "label": tr("Whole map"), "detail": tr("Command Table with every region open, and coin to claim land")},
+				{"id": "ch5_test", "label": tr("Chapter 5"), "detail": tr("the story up to the end of Chapter 4: the capital's summons waits in town")},
 				{"id": "error_test", "label": tr("Log a test error"), "detail": tr("the next launch offers to send a report")},
 				{"id": "back", "label": tr("Back")}])
 			menu.visible = false

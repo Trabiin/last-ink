@@ -2161,7 +2161,7 @@ const MARK_INK := Color("15111b")
 const UNRAVEL := 0.6  # Fray from which a province counts as Unravelling (and is hatched on the map)
 ## Each owner's shape on the map, the legend and the panel, so ownership never rests on colour alone.
 ## Yours keeps its flag (and the capital its tower). A faction without an entry takes the next spare shape.
-const OWNER_MARKS := {"free": "ring", "erased": "cross", "concord": "square", "coven": "triangle", "guild": "diamond", "abbey": "hex", "erasers": "bar", "velvet": "mask", "moot": "anchor"}
+const OWNER_MARKS := {"free": "ring", "erased": "cross", "concord": "square", "coven": "triangle", "guild": "diamond", "abbey": "hex", "erasers": "bar", "velvet": "mask", "moot": "anchor", "chancery": "nib"}
 const SPARE_MARKS := ["hex", "bar", "dot"]
 
 
@@ -2205,6 +2205,11 @@ func _owner_mark(ci: CanvasItem, owner: String, c: Vector2, r: float, col := MAR
 			ci.draw_arc(c + Vector2(0, r * 0.05), r * 0.7, 0.25, PI - 0.25, 10, col, maxf(r * 0.28, 1.0))
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.95, r * 0.15), c + Vector2(-r * 0.5, r * 0.35), c + Vector2(-r * 0.8, r * 0.55)]), col)
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(r * 0.95, r * 0.15), c + Vector2(r * 0.5, r * 0.35), c + Vector2(r * 0.8, r * 0.55)]), col)
+		"nib":  # the Lower Chancery (issue #31): a pen nib, point down, with its slit and breather hole
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.55, -r * 0.8), c + Vector2(r * 0.55, -r * 0.8),
+				c + Vector2(r * 0.45, r * 0.05), c + Vector2(0, r * 0.95), c + Vector2(-r * 0.45, r * 0.05)]), col)
+			ci.draw_circle(c + Vector2(0, -r * 0.2), r * 0.16, Color(1, 1, 1, 0.85))
+			ci.draw_line(c + Vector2(0, -r * 0.05), c + Vector2(0, r * 0.8), Color(1, 1, 1, 0.85), maxf(r * 0.1, 1.0))
 		_:
 			ci.draw_circle(c, r * 0.7, col)
 

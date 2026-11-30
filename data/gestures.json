@@ -724,6 +724,176 @@
 					]
 				}
 			]
+		},
+		"ch5_tollmarch_outro": {
+			"at": 3,
+			"anchor": "holding the gate's book of refusals",
+			"choice": [
+				{
+					"text": "Hand him somebody's bundle to carry",
+					"stance": "mercy",
+					"gain": {
+						"renown": 2
+					},
+					"standing": {
+						"chancery": 3
+					},
+					"notice": "The Chancery heard how Hollowmark treated the Tollmarch sergeant",
+					"reply": [
+						[
+							"",
+							"Ash hands the sergeant a sack of somebody's pans. He looks at it for a while, then gets up and carries it in after the goats."
+						],
+						[
+							"pegg",
+							"Look at that. Admitted on the same terms as everyone else."
+						]
+					]
+				},
+				{
+					"text": "Take his keys and his hat",
+					"stance": "hard",
+					"flag": "toll_keys",
+					"gain": {
+						"gilt": 60
+					},
+					"reply": [
+						[
+							"",
+							"Ash holds out a hand. The sergeant gives up the gate keys and then, after a look, the hat. The toll box under the step is heavy. Quill will want to count it."
+						],
+						[
+							"bran",
+							"Tolls collected. Somebody 'ad to."
+						]
+					]
+				},
+				{
+					"text": "Write NOBODY across his book",
+					"stance": "spite",
+					"gain": {
+						"renown": 3
+					},
+					"standing": {
+						"concord": -6
+					},
+					"notice": "Hollowmark wrote over the Tollmarch book of refusals",
+					"reply": [
+						[
+							"",
+							"Ash takes the book of refusals, opens it at today's page and writes one word across nine thousand names, very large."
+						],
+						[
+							"ninefingers",
+							"Tollmarch, page one: NOBODY, admitted. That'll be on record for a hundred years."
+						]
+					]
+				}
+			]
+		},
+		"ch5_ledger_door": {
+			"anchor": "I shall understand if you do neither",
+			"choice": [
+				{
+					"text": "Stand beside her at the book",
+					"stance": "mercy",
+					"flag": "beside_verity",
+					"reply": [
+						[
+							"",
+							"Ash crosses the room and stands at Verity's elbow, close enough to read over her shoulder."
+						],
+						[
+							"verity",
+							"Oh. Thank you. Mind the pages, they are rather sharp today."
+						]
+					]
+				},
+				{
+					"text": "Draw the blade and bar her way",
+					"stance": "hard",
+					"flag": "against_verity",
+					"reply": [
+						[
+							"",
+							"Ash steps between Verity and the book with the Inkblade drawn. She considers the blade, then Ash, with the patience of someone correcting a junior clerk."
+						],
+						[
+							"verity",
+							"That is fair. Somebody ought to. I only ask that you let me read the last page first."
+						]
+					]
+				},
+				{
+					"text": "Tear a page out of the Ledger",
+					"stance": "spite",
+					"flag": "torn_page",
+					"standing": {
+						"concord": -6
+					},
+					"notice": "Hollowmark tore a page out of the Great Ledger",
+					"reply": [
+						[
+							"",
+							"Ash walks up to the Great Ledger, takes hold of a page at random and tears it out, right down to the binding."
+						],
+						[
+							"verity",
+							"Ha. The Scribes would have died. Well. They have. Give it here, I should like to know whose it was."
+						]
+					]
+				}
+			]
+		},
+		"verity_outro": {
+			"at": 3,
+			"anchor": "the first thing it gives back",
+			"choice": [
+				{
+					"text": "Hold her hand",
+					"stance": "mercy",
+					"reply": [
+						[
+							"",
+							"Ash takes her hand. It is cold and dry and stained with ink to the knuckle, like every clerk's hand in the Concord."
+						],
+						[
+							"verity",
+							"There. Now it is a proper ending. I have read a great many, you know. Hardly anybody gets their hand held."
+						]
+					]
+				},
+				{
+					"text": "Shut the Great Ledger",
+					"stance": "hard",
+					"flag": "ledger_shut",
+					"reply": [
+						[
+							"",
+							"Ash leans over and shuts the Great Ledger. It takes both hands. The sound goes all the way down the Spire."
+						],
+						[
+							"verity",
+							"Good. Somebody should have done that two hundred years ago."
+						]
+					]
+				},
+				{
+					"text": "Write her name in the Ledger",
+					"stance": "spite",
+					"flag": "verity_written",
+					"reply": [
+						[
+							"",
+							"Ash takes Verity's pencil, finds the last white line in the Great Ledger and writes her name on it in large, untidy capitals."
+						],
+						[
+							"verity",
+							"Oh, you wretch. Now I exist. Have you any idea how much paperwork that is?"
+						]
+					]
+				}
+			]
 		}
 	},
 	"overlays": {
@@ -847,6 +1017,142 @@
 					[
 						"letter",
 						"'The flour was very good. My landlady baked it into something with currants and asked who sent it. I said a person of no fixed name. She said they all are, these days.'"
+					]
+				]
+			}
+		],
+		"ch5_unmade": [
+			{
+				"after": 6,
+				"anchor": "I should like you to make sure",
+				"when": {
+					"flag": "beside_verity"
+				},
+				"lines": [
+					[
+						"verity",
+						"You stood next to me. That was kind. Stand a good deal further off now."
+					]
+				]
+			},
+			{
+				"after": 6,
+				"anchor": "I should like you to make sure",
+				"when": {
+					"flag": "against_verity"
+				},
+				"lines": [
+					[
+						"verity",
+						"You had your blade out. Good. Keep it out."
+					]
+				]
+			},
+			{
+				"after": 6,
+				"anchor": "I should like you to make sure",
+				"when": {
+					"flag": "torn_page"
+				},
+				"lines": [
+					[
+						"verity",
+						"And keep that page on you. Whosever it was, it is the one page it has not read."
+					]
+				]
+			}
+		],
+		"verity_intro": [
+			{
+				"after": 1,
+				"anchor": "It wants you very badly",
+				"when": {
+					"flag": "beside_verity"
+				},
+				"lines": [
+					[
+						"verity",
+						"You stood beside me at the book. Stand back now. Further. Thank you."
+					]
+				]
+			},
+			{
+				"after": 1,
+				"anchor": "It wants you very badly",
+				"when": {
+					"flag": "against_verity"
+				},
+				"lines": [
+					[
+						"verity",
+						"You had your blade out at the door. I am glad one of us was thinking ahead."
+					]
+				]
+			},
+			{
+				"after": 1,
+				"anchor": "It wants you very badly",
+				"when": {
+					"flag": "torn_page"
+				},
+				"lines": [
+					[
+						"verity",
+						"Have you still got the page? Keep it close. It cannot read what it cannot reach."
+					]
+				]
+			}
+		],
+		"ch5_letter": [
+			{
+				"after": 2,
+				"anchor": "very good at finding reasons",
+				"when": {
+					"lean": "mercy"
+				},
+				"lines": [
+					[
+						"letter",
+						"'They still tell me you are kind. Be careful with it. It is very fond of kind people. They leave the door on the latch.'"
+					]
+				]
+			},
+			{
+				"after": 2,
+				"anchor": "very good at finding reasons",
+				"when": {
+					"lean": "hard"
+				},
+				"lines": [
+					[
+						"letter",
+						"'They still tell me you keep accounts. Keep one of everything it takes. Somebody will have to send it the bill.'"
+					]
+				]
+			},
+			{
+				"after": 2,
+				"anchor": "very good at finding reasons",
+				"when": {
+					"lean": "spite"
+				},
+				"lines": [
+					[
+						"letter",
+						"'They still tell me you have a temper. Keep it. Nobody has ever once shouted at it.'"
+					]
+				]
+			},
+			{
+				"after": 2,
+				"anchor": "very good at finding reasons",
+				"when": {
+					"lean": "none"
+				},
+				"lines": [
+					[
+						"letter",
+						"'Nobody can tell me yet what you are. Stay undecided a little longer. It has not made up its mind about you either.'"
 					]
 				]
 			}
@@ -1236,6 +1542,34 @@
 				"lean": "none"
 			},
 			"text": "Two men are arguing outside the tavern about whether Ash is a saint or a swindler. Money changes hands. Nobody seems sure who won."
+		},
+		{
+			"id": "tollmarch_goat",
+			"when": {
+				"seen": [
+					"ch5_tollmarch_after"
+				]
+			},
+			"text": "A family from the Tithe Road, still leading a goat: \"Walked into the capital behind somebody with no name. The gate couldn't work out what to do. Nor could the goat.\""
+		},
+		{
+			"id": "toll_hat",
+			"when": {
+				"seen": [
+					"ch5_tollmarch_after"
+				],
+				"flag": "toll_keys"
+			},
+			"text": "A boy in a Concord toll-sergeant's hat three sizes too big charges everyone a pebble to cross the plaza. Most people pay."
+		},
+		{
+			"id": "gold_leaf",
+			"when": {
+				"seen": [
+					"ch5_ledger_after"
+				]
+			},
+			"text": "A carter shakes gold leaf out of his hat by the well: \"Coming down all over the capital like snow, it is. Nobody's picking it up. Gives you the creeps.\""
 		}
 	]
 }
